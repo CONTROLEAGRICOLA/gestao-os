@@ -3,6 +3,7 @@
 // Duas colunas (04/12):
 //   - esquerda: a última programação lançada e o lugar para soltar o arquivo novo;
 //   - direita: os talhões em colheita (marcar e liberar) ou, com um arquivo escolhido, a prévia dele.
+// Equipamentos (09/12): coluna opcional no fim do .xlsx ("35020 6115J [10240204 TRATOR LEVE - TRATOS CS], ...").
 // Lista no app (09/12): um cartão à esquerda abre, à direita, uma chave por centro de custo.
 //   Ligado: o líder escolhe a ordem na lista da programação. Desligado: preenche à mão, como antes.
 // O .xlsx é lido aqui no navegador (ler-xlsx.js) e conferido com as listas do app;
@@ -11,7 +12,7 @@
 // =============================================================
 import { enviarProgramacao, infoProgramacao, buscarListas, liberarTalhoes, salvarCcProgramacao } from './api.js';
 import { quemSouEu } from './usuario.js';
-import { criar, mostrarAviso, formatarHa } from './util.js';
+import { criar, mostrarAviso, formatarHa, lerEquipamentos } from './util.js';
 import { lerXlsx } from './ler-xlsx.js';
 
 const dialogo = document.getElementById('dialogo-programacao');
@@ -43,9 +44,10 @@ const COLUNAS = {
     'SEQ': 'SEQ', 'OPERACAO': 'OPERACAO', 'DESCRICAO OPERACAO': 'DESCRICAO_OPERACAO',
     'CENTRO DE CUSTO': 'CENTRO_CUSTO', 'F.A': 'FA', 'DESCRICAO FAZENDA': 'FAZENDA', 'TALHAO': 'TALHAO',
     'AREA A REALIZAR': 'AREA', 'COD INSUMO': 'COD_INSUMO', 'INSUMO': 'INSUMO', 'DOSE': 'DOSE',
-    'UNIDADE': 'UNIDADE', 'FORA DA FAIXA': 'FORA_DA_FAIXA', 'SITUACAO COLHEITA': 'STATUS'
+    'UNIDADE': 'UNIDADE', 'FORA DA FAIXA': 'FORA_DA_FAIXA', 'SITUACAO COLHEITA': 'STATUS',
+    'EQUIPAMENTOS': 'EQUIPAMENTOS'
 };
-const OPCIONAIS = ['FORA DA FAIXA'];   // se faltar, vai vazio
+const OPCIONAIS = ['FORA DA FAIXA', 'EQUIPAMENTOS'];   // se faltar, vai vazio (programação sem equipamento continua valendo)
 
 let linhas = [];    // o que vai para o servidor (uma por operação × fazenda × talhão × insumo)
 let lideres = null; // { '1046': ['AIRTON ...', ...] } da aba LIDER X OPERACAO (null = não deu para ver)
@@ -81,6 +83,18 @@ function nomeCurto(nome) {
 }
 
 const plural = (n, um, varios) => `${n} ${n === 1 ? um : varios}`;
+
+// "35020 6115J" → "35020": o número da frota identifica o equipamento
+const frotaDe = nome => (String(nome || '').match(/^\s*(\d+)/) || [])[1] || '';
+
+// O equipamento está no cadastro do app? Pelo nome igual; se não, pelo número da frota (o mesmo jeito do app)
+function equipamentoNoCadastro(nome) {
+    if (!listas || !Array.isArray(listas.equipamentos)) return true;   // sem o cadastro, não dá para conferir
+    const alvo = normal(nome);
+    if (listas.equipamentos.some(e => normal(e.nome) === alvo)) return true;
+    const frota = frotaDe(nome);
+    return frota !== '' && listas.equipamentos.filter(e => frotaDe(e.nome) === frota).length === 1;
+}
 const dataCurta = data => new Date(data).toLocaleDateString('pt-BR', { day: '2-digit', month: '2-digit' });
 
 // "2026-12-09T13:31:00Z" → "09/12 às 10:31" (se não for data, devolve o texto como veio)
@@ -522,6 +536,11 @@ function conferir() {
         if (l.COD_INSUMO !== '' && !listas.insumos.some(i => String(i.cod) === String(l.COD_INSUMO))) {
             avisos.add(`Insumo ${l.COD_INSUMO} (${l.INSUMO}) não está no cadastro de insumos.`);
         }
+        for (const eq of lerEquipamentos(l.EQUIPAMENTOS)) {
+            if (!equipamentoNoCadastro(eq.nome)) {
+                avisos.add(`Equipamento ${eq.nome} não está no cadastro de equipamentos: o líder vai ter que escolher à mão.`);
+            }
+        }
     }
     return [...avisos];
 }
@@ -538,8 +557,9 @@ function desenharResumo(avisos) {
     const ordens = new Map();
     for (const l of linhas) {
         const chave = l.OPERACAO + '|' + l.FA + '|' + l.CENTRO_CUSTO;
-        if (!ordens.has(chave)) ordens.set(chave, { l, talhoes: new Map(), emColheita: new Set() });
+        if (!ordens.has(chave)) ordens.set(chave, { l, talhoes: new Map(), emColheita: new Set(), equipamentos: new Set() });
         ordens.get(chave).talhoes.set(String(l.TALHAO), Number(l.AREA) || 0);
+        for (const eq of lerEquipamentos(l.EQUIPAMENTOS)) ordens.get(chave).equipamentos.add(eq.nome);   // sem repetir
         if (String(l.STATUS ?? '').trim()) ordens.get(chave).emColheita.add(String(l.TALHAO));
     }
     const fazendas = new Set(linhas.map(l => l.FA)).size;
@@ -574,10 +594,10 @@ function desenharResumo(avisos) {
     // As ordens, uma por linha
     const tabela = criar('table', 'prog-tabela');
     const cabeca = criar('tr');
-    for (const titulo of ['Seq · Op.', 'Fazenda', 'Talhões · área', 'Líderes']) cabeca.append(criar('th', '', titulo));
+    for (const titulo of ['Seq · Op.', 'Fazenda', 'Talhões · área', 'Líderes', 'Equipamentos']) cabeca.append(criar('th', '', titulo));
     tabela.append(criar('thead'), criar('tbody'));
     tabela.tHead.append(cabeca);
-    for (const { l, talhoes, emColheita } of ordens.values()) {
+    for (const { l, talhoes, emColheita, equipamentos } of ordens.values()) {
         const quem = quemFaz(l.OPERACAO);
         const area = [...talhoes.values()].reduce((s, a) => s + a, 0);
         const linha = criar('tr');
@@ -593,7 +613,12 @@ function desenharResumo(avisos) {
         const lid = criar('td', '', quem.length ? quem.slice(0, 2).map(nomeCurto).join(', ') + (quem.length > 2 ? ` +${quem.length - 2}` : '') : '—');
         lid.title = quem.join(', ');   // o nome inteiro de todos, com o mouse em cima
 
-        linha.append(criar('td', '', `${l.SEQ}ª · ${l.OPERACAO}`), faz, tal, lid);
+        // Equipamentos: só o número da frota ("35020, 35021, 35022"); o nome inteiro com o mouse em cima
+        const frotas = [...equipamentos].map(nome => frotaDe(nome) || nome);
+        const equ = criar('td', '', frotas.length ? frotas.slice(0, 4).join(', ') + (frotas.length > 4 ? ` +${frotas.length - 4}` : '') : '—');
+        equ.title = [...equipamentos].join('\n');
+
+        linha.append(criar('td', '', `${l.SEQ}ª · ${l.OPERACAO}`), faz, tal, lid, equ);
         tabela.tBodies[0].append(linha);
     }
     resumo.append(tabela);
