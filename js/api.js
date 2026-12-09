@@ -1,16 +1,35 @@
 // =============================================================
 // api.js: toda conversa com o Apps Script passa por aqui
 // =============================================================
+import { sessaoAtual, esperarLogin, apagarSessao } from './sessao.js';
+
 // link do appscript 
 const URL_API = 'https://script.google.com/macros/s/AKfycbyQZWlJ8xGg-VqRLvWWPuowCQ2QUJg-CEXjW8oM_tEo7fqVsGOov2UZxU85snQtvyLp/exec';
 
+// O passe de quem entrou. Sem ninguém logado, o pedido espera o login acontecer.
+async function passeDeQuemEntrou() {
+    await esperarLogin();
+    const sessao = sessaoAtual();
+    return sessao ? sessao.passe : '';
+}
+
+// O servidor disse que o passe não vale mais (vencido ou derrubado): volta para a tela de entrar
+function conferirPasse(json) {
+    if (json && json.passeInvalido) {
+        apagarSessao();
+        document.dispatchEvent(new CustomEvent('sessao-expirou'));
+    }
+}
+
 // Pede dados ao Apps Script (GET) e devolve a resposta já em objeto
 async function pedir(action, parametros = {}, segundos = 20) {
-    const query = new URLSearchParams({ action, ...parametros });
+    const passe = await passeDeQuemEntrou();
+    const query = new URLSearchParams({ action, ...parametros, passe });
     const resposta = await fetch(`${URL_API}?${query}`, {
         signal: AbortSignal.timeout(segundos * 1000)
     });
     const json = await resposta.json();
+    conferirPasse(json);
     if (!json.success) {
         throw new Error(json.error || 'O servidor não conseguiu responder.');
     }
@@ -71,10 +90,49 @@ export function anotacao(acao, dados, eu) {
 
 // Manda uma ação para o Apps Script (POST) e devolve a resposta já em objeto
 async function enviar(dados, segundos = 60) {
+    const passe = await passeDeQuemEntrou();
+    const resposta = await fetch(URL_API, {
+        method: 'POST',
+        body: JSON.stringify({ ...dados, passe }),
+        signal: AbortSignal.timeout(segundos * 1000)
+    });
+    const json = await resposta.json();
+    conferirPasse(json);
+    if (!json.success) {
+        throw new Error(json.error || 'O servidor recusou o pedido.');
+    }
+    return json;
+}
+
+// ---------- Login do portal (estes vão sem passe: é por eles que o passe chega) ----------
+
+// Usuário e senha: o servidor confere e devolve o passe (no portal vale 12 horas)
+export function entrarNoPortal(usuario, senha) {
+    return enviarDireto({
+        action: 'entrar',
+        user: usuario,
+        pass: senha,
+        onde: 'PORTAL',
+        aparelho: 'Portal · ' + navigator.userAgent.slice(0, 110)
+    });
+}
+
+// Primeiro acesso: troca a senha inicial (vai junto o passe que acabou de chegar)
+export function trocarSenha(usuario, senhaAtual, novaSenha, passe) {
+    return enviarDireto({ action: 'alterar_senha', user: usuario, senhaAtual, novaSenha, passe });
+}
+
+// Sair: avisa o servidor que o passe não vale mais.
+// keepalive: o aviso chega mesmo com a página recarregando logo em seguida; se falhar, sai do mesmo jeito.
+export function sairDoPortal(passe) {
+    fetch(URL_API, { method: 'POST', body: JSON.stringify({ action: 'sair', passe }), keepalive: true }).catch(() => { });
+}
+
+async function enviarDireto(dados) {
     const resposta = await fetch(URL_API, {
         method: 'POST',
         body: JSON.stringify(dados),
-        signal: AbortSignal.timeout(segundos * 1000)
+        signal: AbortSignal.timeout(30 * 1000)
     });
     const json = await resposta.json();
     if (!json.success) {
@@ -112,7 +170,13 @@ export function liberarTalhoes(talhoes, analista) {
     return enviar({ action: 'liberar_talhoes', talhoes, analista });
 }
 
-// De quando é a programação que está valendo, quem enviou e quem faz cada operação
+// Lista no app: quais centros de custo usam a lista da programação (ligados = ['250301', '260101'];
+// os que não vão na lista ficam NÃO, ou seja, o líder preenche à mão)
+export function salvarCcProgramacao(ligados, analista) {
+    return enviar({ action: 'salvar_cc_programacao', ccs: ligados, analista });
+}
+
+// De quando é a programação que está valendo, quem enviou, quem faz cada operação e os centros de custo
 export async function infoProgramacao() {
     const json = await pedir('info_programacao', {}, 30);
     return json.dados;

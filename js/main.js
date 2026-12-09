@@ -12,6 +12,7 @@ import './relatorios.js';  // liga o envio de relatórios aos líderes
 import './programacao.js';  // liga o envio da programação da semana
 import './ferramentas.js';  // o botão flutuante que abre o menu de ferramentas
 import './anotacoes.js';  // as anotações da equipe (botão no topo + gaveta)
+import './login.js';  // a tela de entrar (usuário + senha)
 import { semAcento } from './util.js';
 import { estado } from './estado.js';
 import { desenharHistorico } from './historico.js';

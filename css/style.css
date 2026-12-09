@@ -47,12 +47,8 @@ textarea {
 }
 
 /* ===================== BARRA DO TOPO ===================== */
+/* Duas faixas (03/12): em cima o sistema, embaixo o trabalho (estilos no fim do arquivo) */
 .topo {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: 16px;
-    padding: 12px 24px;
     background: var(--superficie);
     border-bottom: 1px solid var(--borda);
 }
@@ -2541,4 +2537,850 @@ textarea {
     font-size: 12px;
     color: var(--verde);
     font-weight: 600;
+}
+
+/* ===================== LOGIN DO PORTAL (Segurança, Etapa 3) ===================== */
+/* Fundo opaco: sem entrar, ninguém vê o painel por trás */
+.dialogo-login::backdrop {
+    background: var(--fundo);
+}
+
+.login-form {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+}
+
+.login-form .dialogo-titulo {
+    margin: 0;
+}
+
+.login-marca {
+    font-size: 11px;
+    letter-spacing: 0.08em;
+    color: var(--verde);
+}
+
+.login-form .campo-form input {
+    height: 40px;
+}
+
+.login-aviso {
+    margin: 0;
+    min-height: 18px;
+    font-size: 13px;
+    color: var(--texto-suave);
+}
+
+.login-aviso[data-tipo="erro"] {
+    color: var(--vermelho);
+    font-weight: 600;
+}
+
+/* ===================== TOPO EM DUAS FAIXAS (03/12) ===================== */
+.topo-faixa {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 12px;
+    padding: 10px 24px;
+}
+
+/* Em cima: nome do sistema à esquerda; situação, sino e quem está usando à direita */
+.topo-faixa-sistema {
+    padding-top: 8px;
+    padding-bottom: 8px;
+    border-bottom: 1px solid var(--linha);
+}
+
+.topo-faixa-sistema .topo-marca {
+    margin-right: auto;
+}
+
+/* Embaixo: busca, "Ver OS de" e, no fim, as anotações */
+.topo-faixa-trabalho .busca {
+    max-width: 640px;
+}
+
+.topo-espaco {
+    flex: 1;
+}
+
+.topo-divisor {
+    width: 1px;
+    height: 28px;
+    background: var(--borda);
+}
+
+/* ---------- Quem está usando: inicial + nome; o clique abre o menu ---------- */
+.usuario {
+    position: relative;
+}
+
+.usuario-botao {
+    height: 40px;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 0 10px 0 4px;
+    background: none;
+    border: 1px solid transparent;
+    border-radius: 999px;
+    color: var(--texto);
+    font: inherit;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.usuario-botao:hover,
+.usuario.aberto .usuario-botao {
+    background: var(--fundo);
+    border-color: var(--borda);
+}
+
+.usuario-botao svg {
+    color: var(--texto-suave);
+}
+
+.avatar {
+    width: 32px;
+    height: 32px;
+    flex: none;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 50%;
+    background: var(--verde);
+    color: #FFFFFF;
+    font-size: 14px;
+    font-weight: 700;
+}
+
+.avatar-grande {
+    width: 40px;
+    height: 40px;
+    font-size: 16px;
+}
+
+.usuario-menu {
+    position: absolute;
+    top: calc(100% + 8px);
+    right: 0;
+    z-index: 50;
+    width: 270px;
+    overflow: hidden;
+    background: var(--superficie);
+    border: 1px solid var(--borda);
+    border-radius: 12px;
+    box-shadow: 0 16px 40px rgba(23, 32, 26, 0.14);
+}
+
+.usuario-cabeca {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 16px;
+}
+
+.usuario-cabeca strong {
+    display: block;
+    font-size: 14px;
+}
+
+.usuario-cabeca small {
+    font-size: 12px;
+    color: var(--texto-suave);
+}
+
+.usuario-linha {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin: 0;
+    padding: 10px 16px;
+    border-top: 1px solid var(--linha);
+    font-size: 12px;
+    color: var(--texto-suave);
+}
+
+.usuario-sair {
+    width: 100%;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 12px 16px;
+    background: none;
+    border: 0;
+    border-top: 1px solid var(--borda);
+    color: var(--vermelho);
+    font: inherit;
+    font-size: 13px;
+    font-weight: 600;
+    text-align: left;
+    cursor: pointer;
+}
+
+.usuario-sair:hover {
+    background: #FDF3F2;
+}
+
+/* Tela estreita: a busca ocupa a linha inteira */
+@media (max-width: 720px) {
+    .topo-faixa {
+        padding-left: 16px;
+        padding-right: 16px;
+    }
+
+    .topo-faixa-trabalho .busca {
+        flex-basis: 100%;
+        max-width: none;
+    }
+
+    .topo-espaco {
+        display: none;
+    }
+}
+
+
+/* ===================== PROGRAMAÇÃO DA SEMANA EM DUAS COLUNAS (04/12) ===================== */
+/* Esquerda: o que está valendo + soltar o arquivo novo. Direita: talhões em colheita ou a prévia do arquivo */
+.prog {
+    width: min(1080px, calc(100vw - 32px));
+    height: min(760px, calc(100vh - 48px));
+    padding: 0;
+    overflow: hidden;
+}
+
+.prog[open] {
+    display: flex;
+    flex-direction: column;
+}
+
+.prog-topo {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 16px;
+    padding: 20px 24px 16px;
+    border-bottom: 1px solid var(--borda);
+}
+
+.prog-topo .dialogo-titulo {
+    margin: 0;
+}
+
+.prog-sub {
+    margin: 2px 0 0;
+    font-size: 13px;
+    color: var(--texto-suave);
+}
+
+.prog-x {
+    width: 34px;
+    height: 34px;
+    flex: none;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    background: none;
+    border: 0;
+    border-radius: 8px;
+    color: var(--texto-suave);
+    cursor: pointer;
+}
+
+.prog-x:hover {
+    background: var(--fundo);
+}
+
+.prog-grade {
+    flex: 1;
+    min-height: 0;
+    display: grid;
+    grid-template-columns: 320px 1fr;
+}
+
+/* ---------- Esquerda ---------- */
+.prog-esq {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    padding: 18px 24px;
+    overflow-y: auto;
+    background: var(--fundo);
+    border-right: 1px solid var(--borda);
+}
+
+.prog-cartao {
+    padding: 14px;
+    background: var(--superficie);
+    border: 1px solid var(--borda);
+    border-radius: 12px;
+}
+
+.prog-cartao h3 {
+    margin: 0 0 8px;
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+    color: var(--texto-suave);
+}
+
+.prog-linha {
+    display: flex;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 5px 0;
+    border-top: 1px solid var(--linha);
+    font-size: 13px;
+}
+
+.prog-cartao h3 + .prog-linha {
+    border-top: 0;
+}
+
+.prog-linha span {
+    color: var(--texto-suave);
+}
+
+.prog-linha strong {
+    text-align: right;
+}
+
+.prog-linha .ambar {
+    color: var(--ambar);
+}
+
+.prog-dica {
+    margin: 0;
+    font-size: 13px;
+    color: var(--texto-suave);
+}
+
+/* Soltar o arquivo novo (o input cobre o quadro inteiro: clicar ou arrastar) */
+.prog-solta {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 6px;
+    padding: 22px 12px;
+    background: var(--superficie);
+    border: 1.5px dashed #9CC8AE;
+    border-radius: 12px;
+    text-align: center;
+    cursor: pointer;
+}
+
+.prog-solta:hover {
+    background: #F2F8F4;
+}
+
+.prog-solta input {
+    position: absolute;
+    inset: 0;
+    opacity: 0;
+    cursor: pointer;
+}
+
+.prog-solta svg {
+    color: var(--verde);
+}
+
+.prog-solta strong {
+    font-size: 15px;
+}
+
+.prog-solta span {
+    font-size: 12.5px;
+    color: var(--texto-suave);
+}
+
+.prog-arquivo {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.prog-arquivo svg {
+    flex: none;
+    color: var(--verde);
+}
+
+.prog-arquivo div {
+    min-width: 0;
+}
+
+.prog-arquivo strong {
+    display: block;
+    overflow: hidden;
+    font-size: 13px;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.prog-arquivo small {
+    font-size: 12px;
+    color: var(--texto-suave);
+}
+
+.prog-trocar {
+    width: 100%;
+    margin-top: 10px;
+}
+
+/* ---------- Direita ---------- */
+.prog-dir {
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+}
+
+.prog-dir-topo {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 16px 24px 0;
+}
+
+.prog-dir-topo h3 {
+    margin: 0;
+    font-size: 15px;
+}
+
+.prog-contador {
+    display: inline-block;
+    margin-left: 4px;
+    padding: 1px 8px;
+    border-radius: 999px;
+    background: #FFF1D6;
+    color: var(--ambar);
+    font-size: 12px;
+}
+
+.prog-busca {
+    width: 240px;
+    height: 38px;
+    margin-left: auto;
+    padding: 0 12px;
+    background: var(--superficie);
+    border: 1px solid var(--borda-forte);
+    border-radius: 8px;
+    font: inherit;
+}
+
+.prog-corpo {
+    flex: 1;
+    min-height: 0;
+    overflow-y: auto;
+    padding: 12px 24px 16px;
+}
+
+.prog-explica {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    margin: 0 0 12px;
+    font-size: 12.5px;
+    color: var(--texto-suave);
+}
+
+.prog-explica svg {
+    flex: none;
+    margin-top: 1px;
+    color: var(--ambar);
+}
+
+.prog-vazio {
+    margin: 24px 0;
+    color: var(--texto-suave);
+    text-align: center;
+}
+
+/* Uma linha por fazenda: marcar todos · nome · talhões */
+.prog-fazendas {
+    overflow: hidden;
+    border: 1px solid var(--borda);
+    border-radius: 10px;
+}
+
+.prog-fazenda {
+    display: grid;
+    grid-template-columns: 24px minmax(170px, 230px) 1fr;
+    align-items: center;
+    gap: 10px;
+    padding: 10px 14px;
+    border-top: 1px solid var(--linha);
+}
+
+.prog-fazenda:first-child {
+    border-top: 0;
+}
+
+.prog-todos {
+    width: 16px;
+    height: 16px;
+    accent-color: var(--verde);
+    cursor: pointer;
+}
+
+.prog-fazenda-nome strong {
+    display: block;
+    font-size: 13px;
+}
+
+.prog-fazenda-nome small {
+    font-size: 12px;
+    color: var(--texto-suave);
+}
+
+.prog-chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+}
+
+/* Talhão: botão que marca (a caixinha fica escondida; o botão muda de cor) */
+.prog-chip {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    height: 30px;
+    padding: 0 12px;
+    background: var(--superficie);
+    border: 1px solid var(--borda-forte);
+    border-radius: 999px;
+    font-size: 13px;
+    cursor: pointer;
+    user-select: none;
+}
+
+.prog-chip input {
+    position: absolute;
+    opacity: 0;
+    pointer-events: none;
+}
+
+.prog-chip:hover {
+    border-color: var(--verde);
+}
+
+.prog-chip:has(input:checked) {
+    background: #E8F3EC;
+    border-color: var(--verde);
+    color: var(--verde);
+    font-weight: 600;
+}
+
+.prog-chip:has(input:checked)::before {
+    content: "✓";
+    font-weight: 700;
+}
+
+.prog-chip:has(input:focus-visible) {
+    outline: 2px solid var(--verde);
+    outline-offset: 2px;
+}
+
+/* Rodapé fixo da coluna da direita */
+.prog-rodape {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 14px 24px;
+    background: var(--superficie);
+    border-top: 1px solid var(--borda);
+}
+
+.prog-info {
+    margin-right: auto;
+    font-size: 13px;
+    color: var(--texto-suave);
+}
+
+.prog-info strong {
+    color: var(--texto);
+}
+
+.prog-limpar {
+    padding: 0;
+    background: none;
+    border: 0;
+    color: var(--verde);
+    font: inherit;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+/* ---------- Prévia do arquivo novo ---------- */
+.prog-numeros {
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    gap: 8px;
+    margin-bottom: 12px;
+}
+
+.prog-numeros div {
+    padding: 8px 10px;
+    background: var(--fundo);
+    border-radius: 8px;
+}
+
+.prog-numeros strong {
+    display: block;
+    font-size: 17px;
+}
+
+.prog-numeros span {
+    font-size: 11.5px;
+    color: var(--texto-suave);
+}
+
+.prog-numeros .ambar {
+    background: #FFF8EC;
+}
+
+.prog-numeros .ambar strong {
+    color: var(--ambar);
+}
+
+.prog-avisos {
+    margin-bottom: 12px;
+    padding: 10px 14px;
+    background: #FFF8EC;
+    border: 1px solid #F1D9AE;
+    border-radius: 10px;
+    font-size: 12.5px;
+}
+
+.prog-avisos summary {
+    color: var(--ambar);
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.prog-avisos ul {
+    margin: 8px 0 0;
+    padding-left: 18px;
+    color: var(--texto-medio);
+}
+
+.prog-tabela {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 12.5px;
+}
+
+.prog-tabela th {
+    position: sticky;
+    top: -12px;
+    padding: 8px 10px;
+    background: var(--superficie);
+    border-bottom: 1px solid var(--borda);
+    color: var(--texto-suave);
+    font-size: 11.5px;
+    font-weight: 600;
+    letter-spacing: 0.04em;
+    text-align: left;
+    text-transform: uppercase;
+}
+
+.prog-tabela td {
+    padding: 8px 10px;
+    border-bottom: 1px solid var(--linha);
+    vertical-align: top;
+}
+
+.prog-tabela td small {
+    display: block;
+    color: var(--texto-suave);
+}
+
+.prog-selo {
+    display: block;
+    width: fit-content;
+    margin-top: 3px;
+    padding: 1px 8px;
+    border-radius: 999px;
+    background: #FFF1D6;
+    color: var(--ambar);
+    font-size: 11px;
+    font-weight: 600;
+}
+
+/* Tela estreita: uma coluna embaixo da outra */
+@media (max-width: 860px) {
+    .prog {
+        height: calc(100vh - 32px);
+    }
+
+    .prog-grade {
+        grid-template-columns: 1fr;
+        overflow-y: auto;
+    }
+
+    .prog-esq {
+        border-right: 0;
+        border-bottom: 1px solid var(--borda);
+        overflow: visible;
+    }
+
+    .prog-busca {
+        width: 100%;
+    }
+
+    .prog-dir-topo {
+        flex-wrap: wrap;
+    }
+
+    .prog-fazenda {
+        grid-template-columns: 24px 1fr;
+    }
+
+    .prog-chips {
+        grid-column: 2;
+    }
+
+    .prog-numeros {
+        grid-template-columns: repeat(3, 1fr);
+    }
+}
+
+/* ===================== LISTA NO APP POR CENTRO DE CUSTO (09/12) ===================== */
+/* Na janela da programação: cartão à esquerda + uma chave (liga/desliga) por centro de custo à direita */
+
+/* O cartão fica com a borda verde enquanto as chaves estão abertas à direita */
+.prog-cartao.ativo {
+    border-color: var(--verde);
+    box-shadow: inset 0 0 0 1px var(--verde);
+}
+
+/* "2 mudanças não salvas" */
+.prog-pendente {
+    margin: 6px 0 0;
+    color: var(--ambar);
+    font-size: 12.5px;
+    font-weight: 600;
+}
+
+/* O "i" da explicação em azul (o dos talhões em colheita é âmbar) */
+.prog-explica-info svg {
+    color: var(--azul);
+}
+
+/* A lista: uma linha por centro de custo */
+.prog-ccs {
+    overflow: hidden;
+    border: 1px solid var(--borda);
+    border-radius: 10px;
+}
+
+.prog-cc {
+    position: relative;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto auto;
+    align-items: center;
+    gap: 12px;
+    padding: 10px 14px;
+    border-top: 1px solid var(--linha);
+    cursor: pointer;
+}
+
+.prog-cc:first-child {
+    border-top: 0;
+}
+
+.prog-cc:hover {
+    background: var(--fundo);
+}
+
+/* Mexeu e ainda não salvou: fundo âmbar claro e um traço à esquerda */
+.prog-cc.mudou {
+    background: #FFF8EC;
+    box-shadow: inset 3px 0 0 var(--ambar);
+}
+
+.prog-cc-nome strong {
+    display: block;
+    overflow: hidden;
+    font-size: 13px;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.prog-cc-nome small {
+    font-size: 12px;
+    color: var(--texto-suave);
+}
+
+/* "Usa a lista" (verde) ou "À mão" (cinza), ao lado da chave */
+.prog-cc-estado {
+    min-width: 84px;
+    color: var(--texto-suave);
+    font-size: 12px;
+    font-weight: 600;
+    text-align: right;
+}
+
+.prog-cc.ligado .prog-cc-estado {
+    color: var(--verde);
+}
+
+/* A chave: a caixinha de verdade fica escondida; o desenho é o span logo depois dela */
+.prog-cc input {
+    position: absolute;
+    opacity: 0;
+    pointer-events: none;
+}
+
+.prog-chave {
+    position: relative;
+    flex: none;
+    width: 40px;
+    height: 22px;
+    background: var(--borda-forte);
+    border-radius: 999px;
+    transition: background 0.15s;
+}
+
+.prog-chave::before {
+    content: '';
+    position: absolute;
+    top: 3px;
+    left: 3px;
+    width: 16px;
+    height: 16px;
+    background: #FFFFFF;
+    border-radius: 50%;
+    box-shadow: 0 1px 2px rgba(0, 0, 0, 0.25);
+    transition: transform 0.15s;
+}
+
+.prog-cc input:checked + .prog-chave {
+    background: var(--verde);
+}
+
+.prog-cc input:checked + .prog-chave::before {
+    transform: translateX(18px);
+}
+
+.prog-cc input:focus-visible + .prog-chave {
+    outline: 2px solid var(--verde);
+    outline-offset: 2px;
+}
+
+/* Na prévia do arquivo: ordem de centro de custo que preenche à mão */
+.prog-selo.cinza {
+    background: var(--linha);
+    color: var(--texto-medio);
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .prog-chave,
+    .prog-chave::before {
+        transition: none;
+    }
 }
