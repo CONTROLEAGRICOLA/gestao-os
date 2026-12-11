@@ -12,6 +12,8 @@ let versaoAtual = null;
 let ultimaCargaCompleta = 0;
 let verificando = false;
 let verificarDeNovo = false;
+let falhasSeguidas = 0;          // perguntas que falharam uma atrás da outra
+const FALHAS_PARA_AVISAR = 2;    // uma falha só (servidor demorou, aba "dormindo") não vira "Sem conexão"
 
 // Ao abrir: mostra na hora a última lista guardada no navegador
 export function carregarDoCache() {
@@ -58,10 +60,14 @@ async function verificar() {
         if (versao !== versaoAtual || passouDoTempo) {
             await carregarTudo();
         }
+        falhasSeguidas = 0;
         marcarStatus('ok');
     } catch (erro) {
-        console.warn('Atualização falhou:', erro.message);
-        marcarStatus('erro');
+        falhasSeguidas++;
+        console.warn(`Atualização falhou (${falhasSeguidas}ª seguida):`, erro.message);
+        // Com a lista em dia na tela, espera a 2ª falha seguida para avisar; sem lista ainda, avisa na hora
+        const status = document.getElementById('status-atualizacao');
+        if (falhasSeguidas >= FALHAS_PARA_AVISAR || status.dataset.situacao !== 'ok') marcarStatus('erro');
     } finally {
         verificando = false;
         if (verificarDeNovo) {
