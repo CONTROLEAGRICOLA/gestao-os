@@ -20,7 +20,10 @@ export function desenharDecisao(os) {
 // Quando a lista chega de novo: só mexe no cartão se a situação da OS mudou
 export function atualizarDecisao(os) {
     const mostrandoDecisao = !document.getElementById('decisao').hidden;
-    if (mostrandoDecisao && os.status_aprovacao === 'Em análise') return;   // não apaga o que está sendo digitado
+    if (mostrandoDecisao && os.status_aprovacao === 'Em análise') {   // não apaga o que está sendo digitado
+        conferir();   // só refaz os avisos (outro analista pode ter completado a OS)
+        return;
+    }
     // Cartão da situação: só redesenha se algo mudou (senão apagaria o PDF escolhido ou o motivo sendo digitado)
     const situacao = document.getElementById('situacao');
     if (!situacao.hidden && situacao.dataset.desenhado === marcaDaSituacao(os)) return;
@@ -153,12 +156,25 @@ function osAberta() {
     return estado.lista.find(o => o.codigoTemp === estado.selecionada);
 }
 
-// Confere o número e o PDF antes de lançar (avisa, mas não impede)
+// Abertura que chegou sem algum campo essencial (opcional nas Configurações): depois de lançada, a OS não deixa
+// mudar fazenda, centro de custo e operação, então completa antes. Devolve "fazenda, talhões" ou ''.
+function faltaParaLancar(os) {
+    if (os.tipo_registro !== 'LANCAMENTO') return '';
+    return [['fa_codigo', 'fazenda'], ['talhoes', 'talhões'], ['centro_custo', 'centro de custo'], ['operacao', 'operação']]
+        .filter(([campo]) => !String(os[campo] ?? '').trim())
+        .map(([, nome]) => nome)
+        .join(', ');
+}
+
+// Confere o número e o PDF antes de lançar (avisa, mas não impede; só o campo essencial vazio impede, no lancar)
 function conferir() {
     const os = osAberta();
     const numero = document.getElementById('lancar-numero').value;
     const arquivo = document.getElementById('lancar-pdf').files[0];
     const alertas = [];
+
+    const falta = faltaParaLancar(os);
+    if (falta) alertas.push(`Falta preencher: ${falta}. Complete em "Editar" antes de lançar.`);
 
     if (os.tipo_registro === 'LANCAMENTO' && numero) {
         const usados = new Set();
@@ -207,6 +223,12 @@ async function lancar() {
     const eu = quemSouEu();
     if (!eu) {
         mostrarErro('Escolha quem você é em "Eu sou" (no topo) antes de lançar.');
+        return;
+    }
+
+    const falta = faltaParaLancar(os);
+    if (falta) {
+        mostrarErro(`Não dá para lançar sem ${falta}. Complete em "Editar" e lance depois.`);
         return;
     }
 

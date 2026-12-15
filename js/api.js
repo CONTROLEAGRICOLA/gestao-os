@@ -160,14 +160,21 @@ export function voltarParaAnalise(codigoTemp, analista) {
     return enviar({ action: 'voltar_analise', codigoTemp, analista });
 }
 
-// Programação da semana: manda as linhas já lidas do .xlsx (substitui a anterior)
-export function enviarProgramacao(linhas, analista) {
-    return enviar({ action: 'enviar_programacao', linhas, analista }, 120);
+// Programação da semana: manda as linhas já lidas do .xlsx.
+// programa (14/12): 'TRATOS', 'AEREA' ou 'FERTIRRIGACAO'; substitui só a anterior DESSE programa
+export function enviarProgramacao(linhas, analista, programa) {
+    return enviar({ action: 'enviar_programacao', linhas, analista, programa }, 120);
 }
 
-// A ordem de corte encerrou: libera os talhões da programação (apaga o STATUS "em colheita")
+// A ordem de corte encerrou: libera os talhões da programação (apaga o STATUS "em colheita").
+// talhoes = [{ fa, talhao, area? }]: com area (15/12), libera já com a área para tratar ajustada
 export function liberarTalhoes(talhoes, analista) {
     return enviar({ action: 'liberar_talhoes', talhoes, analista });
+}
+
+// Liberados (15/12): muda a área para tratar de talhões que já saíram da colheita. talhoes = [{ fa, talhao, area }]
+export function ajustarAreaTalhoes(talhoes, analista) {
+    return enviar({ action: 'ajustar_area_talhoes', talhoes, analista });
 }
 
 // Lista no app: quais centros de custo usam a lista da programação (ligados = ['250301', '260101'];
@@ -176,10 +183,46 @@ export function salvarCcProgramacao(ligados, analista) {
     return enviar({ action: 'salvar_cc_programacao', ccs: ligados, analista });
 }
 
+// Configurações (15/12): tudo que a tela mostra, sem as contas pesadas da programação
+// { centrosDeCusto, liderOperacao, lideres, obrigatorios: { pea: { nome, obrigatorio, ... } }, vazao: [{ codigo, ... }] }
+export async function infoConfiguracoes() {
+    const json = await pedir('info_configuracoes', {}, 30);
+    return json.dados;
+}
+
+// Configurações › Campos obrigatórios da abertura: campos = { pea: true, observacao: false, equipamentos: true }
+export function salvarObrigatorios(campos, analista) {
+    return enviar({ action: 'salvar_obrigatorios', campos, analista });
+}
+
+// Configurações › Vazão por operação: operacoes = as que pedem vazão (as outras o servidor marca NÃO)
+export function salvarVazao(operacoes, analista) {
+    return enviar({ action: 'salvar_vazao', operacoes, analista });
+}
+
+// Líderes e operações: TODAS as operações de um líder (as que não vierem saem da aba LIDER X OPERACAO).
+// O nome só vale para quem ainda não está na aba nem na LOGIN.
+export function salvarLiderOperacao(lider, operacoes, analista, nome) {
+    return enviar({ action: 'salvar_lider_operacao', lider, operacoes, analista, nome });
+}
+
 // De quando é a programação que está valendo, quem enviou, quem faz cada operação e os centros de custo
 export async function infoProgramacao() {
     const json = await pedir('info_programacao', {}, 30);
     return json.dados;
+}
+
+// Ordens da aérea (15/12): a aérea soma a cada envio, e as ordens ficam até um analista tirar.
+// { ordens: [{ id, operacao, descricao, fa, fazenda, centroCusto, talhoes, area, enviadaEm,
+//              situacao: 'nao' | 'parcial' | 'aberta', aberta, falta, abertaPor }] }
+export async function ordensAerea() {
+    const json = await pedir('ordens_aerea', {}, 30);
+    return json.dados;
+}
+
+// Tira da programação as ordens da aérea marcadas (ids = ['2104|202944|260101', ...])
+export function tirarOrdensAerea(ids, analista) {
+    return enviar({ action: 'tirar_ordens_aerea', ids, analista });
 }
 
 // Encerrar a OS pelo controle: o último apontamento lançado passa a ser o encerramento

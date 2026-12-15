@@ -85,6 +85,7 @@ function preencher(os) {
     campos.data_prevista_fim.value = dataDoInput(os.data_prevista_fim);
     campos.area_total.value = os.area_total || '';
     campos.pea.value = textoDe(os.pea);
+    campos.vazao.value = textoDe(os.vazao).replace('.', ',');   // 150.5 vira '150,5'
     campos.programacao.value = os.programacao === 'NÃO' ? 'NÃO' : 'SIM';
     campos.carreador.value = textoDe(os.carreador);
     campos.observacao.value = textoDe(os.observacao);
@@ -226,6 +227,10 @@ function conferir(atuais, mudou) {
     if (mudou('area_total') && !(Number(atuais.area_total) > 0)) {
         return 'A área total precisa ser maior que zero.';
     }
+    // Vazão (15/12): pode ficar vazia; preenchida, é um número maior que zero ('150' ou '150,5')
+    if (mudou('vazao') && atuais.vazao !== '' && !(Number(atuais.vazao.replace(',', '.')) > 0)) {
+        return 'A vazão precisa ser um número maior que zero (L/ha), ou ficar vazia.';
+    }
     if ((mudou('programacao') || mudou('carreador')) && atuais.programacao === 'NÃO' && !atuais.carreador) {
         return 'Sem programação, a justificativa é obrigatória.';
     }
@@ -306,6 +311,7 @@ form.addEventListener('submit', async evento => {
 
         Object.assign(osEditando, dados);   // atualiza a OS na memória, sem esperar a lista nova
         if ('area_total' in dados) osEditando.area_total = Number(dados.area_total);
+        if ('vazao' in dados) osEditando.vazao = dados.vazao === '' ? '' : Number(dados.vazao.replace(',', '.'));
         if ('codigo_os' in dados) osEditando.codigoOS = dados.codigo_os;
         if (produtos) osEditando.produtos = produtos;
 

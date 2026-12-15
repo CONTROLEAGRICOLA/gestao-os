@@ -8,7 +8,7 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap">
-    <link rel="stylesheet" href="css/style.css?v=15">
+    <link rel="stylesheet" href="css/style.css?v=23">
 </head>
 
 <body>
@@ -116,6 +116,16 @@
                         </svg>
                         <span><strong>Programação da semana</strong><small>Subir o .xlsx com as áreas
                                 programadas</small></span>
+                    </button>
+
+                    <button type="button" class="ferramenta" id="btn-configuracoes">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                            stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                            <path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"></path>
+                            <circle cx="12" cy="12" r="3"></circle>
+                        </svg>
+                        <span><strong>Configurações</strong><small>Lista no app, líderes, campos obrigatórios
+                                e vazão</small></span>
                     </button>
                 </div>
             </div>
@@ -387,6 +397,9 @@
             <label class="campo-form">PEA
                 <input name="pea">
             </label>
+            <label class="campo-form">Vazão (L/ha)
+                <input name="vazao" inputmode="decimal" placeholder="vazia = sem vazão">
+            </label>
 
             <label class="campo-form">Programação
                 <select name="programacao">
@@ -477,10 +490,20 @@
          esquerda: o que está valendo + soltar o arquivo novo; direita: talhões em colheita ou a prévia do arquivo -->
     <dialog id="dialogo-programacao" class="dialogo prog">
         <header class="prog-topo">
-            <div>
-                <h2 class="dialogo-titulo">Programação da semana</h2>
-                <p class="prog-sub">Libere os talhões que saíram da colheita e suba a programação nova da semana</p>
+            <div class="prog-topo-texto">
+                <h2 class="dialogo-titulo" id="programacao-titulo">Programação da semana</h2>
+                <p class="prog-sub" id="programacao-sub">Libere os talhões que saíram da colheita e suba a programação nova da semana</p>
             </div>
+            <!-- Operação da programação sem líder (15/12, no lugar da engrenagem): só aparece quando tem;
+                 abre Configurações › Líderes e operações -->
+            <button type="button" class="prog-semlider" id="programacao-semlider" hidden>
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                    stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M12 9v4M12 17h.01"></path>
+                    <path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"></path>
+                </svg>
+                <span><strong id="programacao-semlider-texto"></strong> · <u>Configurar</u></span>
+            </button>
             <button type="button" class="prog-x" id="programacao-x" aria-label="Fechar">
                 <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
                     stroke-linecap="round" aria-hidden="true">
@@ -488,6 +511,7 @@
                 </svg>
             </button>
         </header>
+
 
         <div class="prog-grade">
             <!-- Esquerda -->
@@ -503,7 +527,8 @@
                         <path d="M4 16v3a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-3"></path>
                     </svg>
                     <strong>Enviar nova programação</strong>
-                    <span>arraste o .xlsx aqui ou clique<br>substitui a que está valendo</span>
+                    <span>arraste o .xlsx aqui ou clique<br>tratos, aérea ou fertirrigação: o painel reconhece pelo
+                        arquivo</span>
                 </label>
 
                 <section class="prog-cartao" id="programacao-escolhido" hidden>
@@ -524,16 +549,21 @@
                         arquivo</button>
                 </section>
 
-                <!-- Lista no app (09/12): quantos centros de custo usam a lista da programação; o botão abre as chaves à direita -->
-                <section class="prog-cartao" id="programacao-cc-cartao"></section>
+                <!-- Os cartões "Lista no app" e "Líderes e operações" foram para a engrenagem (14/12) -->
 
                 <p class="alerta" id="programacao-erro"></p>
             </aside>
 
-            <!-- Direita: talhões em colheita -->
+            <!-- Direita: os talhões da programação. Em colheita (marcar e liberar, com a área para tratar) e
+                 Liberados (15/12: mudar a área para tratar depois) -->
             <section class="prog-dir" id="programacao-colheita">
                 <div class="prog-dir-topo">
-                    <h3>Talhões em colheita <span class="prog-contador" id="colheita-contador" hidden></span></h3>
+                    <div class="prog-abas-talhoes" role="group" aria-label="Talhões da programação">
+                        <button type="button" id="aba-colheita" aria-pressed="true">Em colheita <span
+                                class="prog-contador" id="colheita-contador">0</span></button>
+                        <button type="button" id="aba-liberados" aria-pressed="false" hidden>Liberados <span
+                                class="prog-contador" id="liberados-contador">0</span></button>
+                    </div>
                     <input type="search" class="prog-busca" id="colheita-busca" placeholder="Buscar fazenda ou talhão…"
                         aria-label="Buscar fazenda ou talhão">
                 </div>
@@ -544,17 +574,45 @@
                             <circle cx="12" cy="12" r="9"></circle>
                             <path d="M12 8h.01M11 12h1v5h1"></path>
                         </svg>
-                        <span>A ordem de corte desses talhões ainda está aberta: os líderes veem, mas não abrem OS
-                            neles. Quando a ordem de corte encerrar, marque e libere.</span>
+                        <span id="colheita-explica-texto">A ordem de corte desses talhões ainda está aberta: os
+                            líderes veem, mas não abrem OS neles. Vale para as três programações. Quando a ordem de
+                            corte encerrar, marque e libere.</span>
                     </p>
                     <div class="prog-fazendas" id="colheita-lista"></div>
-                    <p class="prog-vazio" id="colheita-vazio" hidden>Nenhum talhão em colheita: os líderes podem abrir
-                        OS em todos os talhões da programação.</p>
+                    <p class="prog-vazio" id="colheita-vazio" hidden></p>
                 </div>
                 <footer class="prog-rodape">
                     <span class="prog-info" id="colheita-info"></span>
                     <button type="button" class="botao-secundario" id="programacao-fechar">Fechar</button>
                     <button type="button" class="botao-principal" id="colheita-liberar" disabled>Liberar</button>
+                </footer>
+            </section>
+
+            <!-- Direita: as ordens da aérea (15/12). A aérea soma a cada envio: as ordens ficam até um analista
+                 tirar aqui. Abre pelo "Ver ordens da aérea" do cartão da esquerda. -->
+            <section class="prog-dir" id="programacao-aerea" hidden>
+                <div class="prog-dir-topo">
+                    <h3>Ordens da aérea <span class="prog-contador" id="aerea-contador" hidden></span></h3>
+                    <input type="search" class="prog-busca" id="aerea-busca" placeholder="Buscar operação ou fazenda…"
+                        aria-label="Buscar operação ou fazenda">
+                </div>
+                <div class="prog-corpo">
+                    <p class="prog-explica prog-explica-info">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                            stroke-width="2" stroke-linecap="round" aria-hidden="true">
+                            <circle cx="12" cy="12" r="9"></circle>
+                            <path d="M12 8h.01M11 12h1v5h1"></path>
+                        </svg>
+                        <span>A aérea soma a cada envio: cada ordem fica aqui, e na lista do app, até alguém tirar.
+                            Marque as que já foram feitas ou não vão mais acontecer e clique em Tirar.</span>
+                    </p>
+                    <div id="aerea-lista"></div>
+                    <p class="prog-vazio" id="aerea-vazio" hidden></p>
+                </div>
+                <footer class="prog-rodape">
+                    <span class="prog-info" id="aerea-info"></span>
+                    <button type="button" class="botao-secundario" id="aerea-voltar">Voltar</button>
+                    <button type="button" class="botao-perigo" id="aerea-tirar" disabled>Tirar as marcadas</button>
                 </footer>
             </section>
 
@@ -573,36 +631,201 @@
                         programação</button>
                 </footer>
             </section>
-
-            <!-- Direita: quais centros de custo usam a lista da programação no app (09/12) -->
-            <section class="prog-dir" id="programacao-cc" hidden>
-                <div class="prog-dir-topo">
-                    <h3>Lista no app por centro de custo</h3>
-                    <input type="search" class="prog-busca" id="cc-busca" placeholder="Buscar centro de custo…"
-                        aria-label="Buscar centro de custo">
-                </div>
-                <div class="prog-corpo">
-                    <p class="prog-explica prog-explica-info">
-                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor"
-                            stroke-width="2" stroke-linecap="round" aria-hidden="true">
-                            <circle cx="12" cy="12" r="9"></circle>
-                            <path d="M12 8h.01M11 12h1v5h1"></path>
-                        </svg>
-                        <span><b>Ligado:</b> o líder responde SIM e escolhe a ordem na lista da programação (o app
-                            preenche o resto). <b>Desligado:</b> responde SIM e preenche tudo à mão, como antes.
-                            Vale para todos os líderes do centro de custo.</span>
-                    </p>
-                    <div class="prog-ccs" id="cc-lista"></div>
-                    <p class="prog-vazio" id="cc-vazio" hidden>Nenhum centro de custo encontrado.</p>
-                </div>
-                <footer class="prog-rodape">
-                    <span class="prog-info" id="cc-info"></span>
-                    <button type="button" class="botao-secundario" id="cc-voltar">Voltar</button>
-                    <button type="button" class="botao-principal" id="cc-salvar" disabled>Salvar</button>
-                </footer>
-            </section>
         </div>
     </dialog>
+
+    <!-- Configurações (15/12): as regras do portal e do app num lugar só. Abre pelo menu Ferramentas.
+         Faixa de ícones (um por grupo) · opções do grupo · a opção aberta. Grupo novo = mais um botão na
+         faixa, mais uma lista de opções e mais uma seção, e uma entrada no SECOES do configuracoes.js -->
+    <dialog id="dialogo-config" class="dialogo prog cfg" aria-labelledby="config-titulo">
+        <header class="prog-topo">
+            <div class="prog-topo-texto">
+                <h2 class="dialogo-titulo" id="config-titulo">Configurações</h2>
+                <p class="prog-sub">As regras do portal e do app, num lugar só</p>
+            </div>
+            <button type="button" class="prog-x" id="config-x" aria-label="Fechar">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                    stroke-linecap="round" aria-hidden="true">
+                    <path d="M6 6l12 12M18 6 6 18"></path>
+                </svg>
+            </button>
+        </header>
+
+        <div class="cfg-grade">
+            <nav class="cfg-menu" aria-label="Seções das configurações">
+                <!-- A faixa: um botão por grupo -->
+                <div class="cfg-trilho">
+                    <button type="button" class="cfg-grupo" data-grupo="programacao" aria-pressed="true">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                            stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                            <rect x="3" y="4" width="18" height="18" rx="2"></rect>
+                            <path d="M16 2v4M8 2v4M3 10h18"></path>
+                        </svg>
+                        Programação
+                        <span class="prog-ponto" id="config-ponto-programacao" hidden></span>
+                    </button>
+                    <button type="button" class="cfg-grupo" data-grupo="abertura" aria-pressed="false">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                            stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                            <path d="M9 2h6a1 1 0 0 1 1 1v2H8V3a1 1 0 0 1 1-1z"></path>
+                            <path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"></path>
+                            <path d="M9 12h6M9 16h4"></path>
+                        </svg>
+                        Abertura de OS
+                    </button>
+                </div>
+                <!-- As opções de cada grupo (aparece só a do grupo escolhido) -->
+                <div class="cfg-lista">
+                    <div class="cfg-secoes" data-grupo="programacao">
+                        <p class="cfg-grupo-nome">Programação</p>
+                        <button type="button" class="cfg-secao" data-secao="cc">
+                            <span>Centros de custo</span>
+                            <span class="cfg-mudou" title="Mudanças não salvas" hidden></span>
+                        </button>
+                        <button type="button" class="cfg-secao" data-secao="lid">
+                            <span>Líderes e operações</span>
+                            <span class="cfg-numero" id="config-semlider" hidden></span>
+                            <span class="cfg-mudou" title="Mudanças não salvas" hidden></span>
+                        </button>
+                    </div>
+                    <div class="cfg-secoes" data-grupo="abertura" hidden>
+                        <p class="cfg-grupo-nome">Abertura de OS</p>
+                        <button type="button" class="cfg-secao" data-secao="obr">
+                            <span>Campos obrigatórios</span>
+                            <span class="cfg-mudou" title="Mudanças não salvas" hidden></span>
+                        </button>
+                        <button type="button" class="cfg-secao" data-secao="vaz">
+                            <span>Vazão por operação</span>
+                            <span class="cfg-mudou" title="Mudanças não salvas" hidden></span>
+                        </button>
+                    </div>
+                </div>
+            </nav>
+
+            <div class="cfg-conteudo">
+                <p class="alerta prog-erro-config" id="config-erro" role="alert"></p>
+                <p class="prog-vazio" id="config-carregando" hidden>Carregando as configurações…</p>
+
+                <!-- Programação › Centros de custo: quais usam a lista da programação no app (09/12) -->
+                <section class="prog-dir" id="programacao-cc" hidden>
+                    <div class="prog-dir-topo">
+                        <h3>Lista no app por centro de custo</h3>
+                        <input type="search" class="prog-busca" id="cc-busca" placeholder="Buscar centro de custo…"
+                            aria-label="Buscar centro de custo">
+                    </div>
+                    <div class="prog-corpo">
+                        <p class="prog-explica prog-explica-info">
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                                stroke-width="2" stroke-linecap="round" aria-hidden="true">
+                                <circle cx="12" cy="12" r="9"></circle>
+                                <path d="M12 8h.01M11 12h1v5h1"></path>
+                            </svg>
+                            <span><b>Ligado:</b> o líder responde SIM e escolhe a ordem na lista da programação (o app
+                                preenche o resto). <b>Desligado:</b> responde SIM e preenche tudo à mão, como antes.
+                                Vale para todos os líderes do centro de custo.</span>
+                        </p>
+                        <div class="prog-ccs" id="cc-lista"></div>
+                        <p class="prog-vazio" id="cc-vazio" hidden>Nenhum centro de custo encontrado.</p>
+                    </div>
+                    <footer class="prog-rodape">
+                        <span class="prog-info" id="cc-info"></span>
+                        <button type="button" class="botao-principal" id="cc-salvar" disabled>Salvar</button>
+                    </footer>
+                </section>
+
+                <!-- Programação › Líderes e operações: as operações de um líder (aba LIDER X OPERACAO), um por vez (14/12) -->
+                <section class="prog-dir" id="programacao-lid" hidden>
+                    <div class="prog-dir-topo">
+                        <h3>Operações do líder</h3>
+                        <input type="search" class="prog-busca" id="lid-busca" placeholder="Buscar operação…"
+                            aria-label="Buscar operação">
+                    </div>
+                    <div class="prog-lid-escolha">
+                        <label for="lid-lider">Líder</label>
+                        <select id="lid-lider"></select>
+                        <span id="lid-resumo"></span>
+                    </div>
+                    <div class="prog-corpo">
+                        <p class="prog-explica prog-explica-info">
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                                stroke-width="2" stroke-linecap="round" aria-hidden="true">
+                                <circle cx="12" cy="12" r="9"></circle>
+                                <path d="M12 8h.01M11 12h1v5h1"></path>
+                            </svg>
+                            <span>Marque as operações que o líder faz. Na lista da programação do app (tratos, aérea e
+                                fertirrigação), ele vê as ordens dessas operações. Salvar grava na aba <b>LIDER X
+                                OPERACAO</b> da planilha.</span>
+                        </p>
+                        <div id="lid-lista"></div>
+                        <p class="prog-vazio" id="lid-vazio" hidden></p>
+                    </div>
+                    <footer class="prog-rodape">
+                        <span class="prog-info" id="lid-info"></span>
+                        <button type="button" class="botao-principal" id="lid-salvar" disabled>Salvar</button>
+                    </footer>
+                </section>
+
+                <!-- Abertura de OS › Campos obrigatórios (15/12): vale igual para toda abertura de OS no app.
+                     Todos os campos que o líder preenche; a vazão entra como atalho (é escolhida por operação). -->
+                <section class="prog-dir" id="config-obr" hidden>
+                    <div class="prog-dir-topo">
+                        <h3>Campos obrigatórios da abertura</h3>
+                    </div>
+                    <div class="prog-corpo">
+                        <p class="prog-explica prog-explica-info">
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                                stroke-width="2" stroke-linecap="round" aria-hidden="true">
+                                <circle cx="12" cy="12" r="9"></circle>
+                                <path d="M12 8h.01M11 12h1v5h1"></path>
+                            </svg>
+                            <span><b>Obrigatório:</b> o líder não consegue enviar a abertura de OS sem o campo.
+                                <b>Opcional:</b> pode enviar em branco. Vale para todas as OS. Nos apontamentos, nada
+                                muda.</span>
+                        </p>
+                        <ul class="cfg-aviso" id="obr-aviso" role="status" hidden></ul>
+                        <div class="prog-ccs cfg-campos" id="obr-lista"></div>
+                        <p class="prog-vazio" id="obr-vazio" hidden></p>
+                    </div>
+                    <footer class="prog-rodape">
+                        <span class="prog-info" id="obr-info"></span>
+                        <button type="button" class="botao-principal" id="obr-salvar" disabled>Salvar</button>
+                    </footer>
+                </section>
+
+                <!-- Abertura de OS › Vazão por operação (15/12): a operação ligada obriga o líder a digitar a vazão (L/ha) -->
+                <section class="prog-dir" id="config-vaz" hidden>
+                    <div class="prog-dir-topo">
+                        <h3>Vazão por operação</h3>
+                        <input type="search" class="prog-busca" id="vaz-busca" placeholder="Buscar código ou nome…"
+                            aria-label="Buscar operação">
+                    </div>
+                    <div class="prog-corpo">
+                        <p class="prog-explica prog-explica-info">
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                                stroke-width="2" stroke-linecap="round" aria-hidden="true">
+                                <circle cx="12" cy="12" r="9"></circle>
+                                <path d="M12 8h.01M11 12h1v5h1"></path>
+                            </svg>
+                            <span><b>Pede vazão:</b> ao abrir OS dessa operação, o líder digita a vazão (L/ha) e não
+                                consegue enviar sem ela. <b>Sem vazão:</b> o campo nem aparece. Vale para todos os
+                                líderes e centros de custo.</span>
+                        </p>
+                        <div class="prog-segmento cfg-filtro" role="group" aria-label="Mostrar">
+                            <button type="button" data-filtro="todas" aria-pressed="true">Todas <span id="vaz-n-todas"></span></button>
+                            <button type="button" data-filtro="pedem" aria-pressed="false">Pedem vazão <span id="vaz-n-pedem"></span></button>
+                        </div>
+                        <div class="prog-ccs" id="vaz-lista"></div>
+                        <p class="prog-vazio" id="vaz-vazio" hidden></p>
+                    </div>
+                    <footer class="prog-rodape">
+                        <span class="prog-info" id="vaz-info"></span>
+                        <button type="button" class="botao-principal" id="vaz-salvar" disabled>Salvar</button>
+                    </footer>
+                </section>
+            </div>
+        </div>
+    </dialog>
+
     <dialog id="dialogo-relatorios" class="dialogo dialogo-largo">
         <h2 class="dialogo-titulo">Enviar relatórios aos responsáveiss</h2>
         <p class="dica">Escolha ou arraste os PDFs. O responsável de cada um é escolhido pelo nome do arquivo: confira

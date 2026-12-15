@@ -3384,3 +3384,1044 @@ textarea {
         transition: none;
     }
 }
+/* ===================== LÍDERES E OPERAÇÕES (14/12) ===================== */
+/* Na janela da programação: cartão à esquerda + as operações de um líder à direita (aba LIDER X OPERACAO) */
+.prog-lid-escolha {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 12px 24px 0;
+}
+
+.prog-lid-escolha label {
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--texto-medio);
+}
+
+.prog-lid-escolha select {
+    flex: 1;
+    min-width: 0;
+    max-width: 480px;
+    height: 38px;
+    padding: 0 10px;
+    background: var(--superficie);
+    border: 1px solid var(--borda-forte);
+    border-radius: 8px;
+    font: inherit;
+    font-size: 13.5px;
+}
+
+.prog-lid-escolha select:focus-visible {
+    outline: 2px solid var(--verde);
+    outline-offset: 1px;
+}
+
+/* "4 operações marcadas" */
+.prog-lid-escolha span {
+    margin-left: auto;
+    font-size: 12.5px;
+    color: var(--texto-suave);
+    white-space: nowrap;
+}
+
+/* "Operações dele (4)" e "Outras operações (120)" */
+.prog-ops-grupo {
+    margin-bottom: 16px;
+}
+
+.prog-ops-grupo h4 {
+    margin: 0 0 6px;
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+    color: var(--texto-suave);
+}
+
+.prog-ops {
+    overflow: hidden;
+    border: 1px solid var(--borda);
+    border-radius: 10px;
+}
+
+/* Uma linha por operação: caixinha, nome e o selo "entra" / "sai" quando mexeu */
+.prog-op {
+    display: grid;
+    grid-template-columns: 18px minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 12px;
+    padding: 9px 14px;
+    border-top: 1px solid var(--linha);
+    cursor: pointer;
+}
+
+.prog-op:first-child {
+    border-top: 0;
+}
+
+.prog-op:hover {
+    background: var(--fundo);
+}
+
+.prog-op input {
+    width: 18px;
+    height: 18px;
+    margin: 0;
+    accent-color: var(--verde);
+    cursor: pointer;
+}
+
+.prog-op input:focus-visible {
+    outline: 2px solid var(--verde);
+    outline-offset: 2px;
+}
+
+/* Mexeu e ainda não salvou: fundo âmbar claro e um traço à esquerda (igual aos centros de custo) */
+.prog-op.mudou {
+    background: #FFF8EC;
+    box-shadow: inset 3px 0 0 var(--ambar);
+}
+
+.prog-op-nome strong {
+    display: block;
+    overflow: hidden;
+    font-size: 13px;
+    font-weight: 600;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+/* O código da operação, mais forte que o nome */
+.prog-op-nome strong b {
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+}
+
+.prog-op-nome small {
+    font-size: 12px;
+    color: var(--texto-suave);
+}
+
+/* Operação com ordem na programação e ninguém fazendo */
+.prog-op-nome small.ambar {
+    color: var(--ambar);
+    font-weight: 600;
+}
+
+.prog-op-tag {
+    min-width: 40px;
+    font-size: 12px;
+    font-weight: 600;
+    text-align: right;
+    color: var(--verde);
+}
+
+.prog-op.sai .prog-op-tag {
+    color: var(--vermelho);
+}
+
+@media (max-width: 860px) {
+    .prog-lid-escolha {
+        flex-wrap: wrap;
+    }
+
+    .prog-lid-escolha select {
+        max-width: none;
+    }
+
+    .prog-lid-escolha span {
+        margin-left: 0;
+    }
+}
+
+/* ===================== TRÊS PROGRAMAÇÕES (14/12) ===================== */
+/* Na prévia do arquivo: de qual programação ele é (Tratos | Aérea | Fertirrigação) */
+.prog-programa {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    margin-bottom: 16px;
+    padding: 14px 16px;
+    background: var(--fundo);
+    border-radius: 12px;
+}
+
+.prog-programa-linha {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 14px;
+}
+
+.prog-programa-linha > span {
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--texto-medio);
+}
+
+/* Os três botões grudados (só um fica verde) */
+.prog-segmento {
+    display: flex;
+    padding: 3px;
+    background: var(--superficie);
+    border: 1px solid var(--borda-forte);
+    border-radius: 10px;
+}
+
+.prog-segmento button {
+    height: 38px;
+    padding: 0 16px;
+    background: transparent;
+    border: 0;
+    border-radius: 8px;
+    font: inherit;
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--texto-medio);
+    cursor: pointer;
+}
+
+.prog-segmento button:hover {
+    background: var(--fundo);
+}
+
+.prog-segmento button[aria-pressed="true"] {
+    background: var(--verde);
+    font-weight: 700;
+    color: #FFFFFF;
+}
+
+.prog-segmento button:focus-visible {
+    outline: 2px solid var(--verde);
+    outline-offset: 2px;
+}
+
+/* "Reconhecida pela aba RECOMENDAÇÃO do arquivo…" */
+.prog-programa small {
+    font-size: 12.5px;
+    color: var(--texto-suave);
+}
+
+/* Cartão "Últimas lançadas" (à esquerda): um bloco por programação */
+.prog-ultima {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    padding: 9px 0;
+    border-top: 1px solid var(--linha);
+}
+
+.prog-cartao h3 + .prog-ultima {
+    padding-top: 2px;
+    border-top: 0;
+}
+
+.prog-ultima:last-child {
+    padding-bottom: 0;
+}
+
+/* "Tratos ........ 13 em colheita" */
+.prog-ultima-topo {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 8px;
+}
+
+.prog-ultima-topo strong {
+    font-size: 13px;
+    font-weight: 700;
+}
+
+.prog-ultima-topo span {
+    font-size: 12px;
+    color: var(--texto-suave);
+}
+
+.prog-ultima-topo .ambar {
+    font-weight: 600;
+    color: var(--ambar);
+}
+
+/* "10/12 às 07:51 · Kaique Souza" e "238 linhas" */
+.prog-ultima > span {
+    font-size: 13px;
+    color: var(--texto-medio);
+}
+
+.prog-ultima small {
+    font-size: 12.5px;
+    color: var(--texto-suave);
+}
+
+/* ---------- Topo da janela da programação ---------- */
+.prog-topo-texto {
+    flex: 1;
+    min-width: 0;
+}
+
+/* Bolinha âmbar (alguma operação da programação está sem líder): no ícone do grupo, nas Configurações */
+.prog-ponto {
+    position: absolute;
+    top: 7px;
+    right: 7px;
+    width: 9px;
+    height: 9px;
+    background: #C97A00;
+    border: 2px solid var(--superficie);
+    border-radius: 50%;
+}
+
+.prog-ponto[hidden] {
+    display: none;
+}
+
+/* "2 operações sem líder · Configurar" (15/12, no lugar da engrenagem): abre Configurações › Líderes */
+.prog-semlider {
+    height: 40px;
+    flex: none;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 0 14px;
+    background: #FFF8EA;
+    border: 1px solid #E8C98A;
+    border-radius: 10px;
+    font: inherit;
+    font-size: 13.5px;
+    color: var(--ambar);
+    cursor: pointer;
+}
+
+.prog-semlider:hover {
+    background: #FFF1D6;
+}
+
+.prog-semlider:focus-visible {
+    outline: 2px solid var(--ambar);
+    outline-offset: 2px;
+}
+
+.prog-semlider[hidden] {
+    display: none;
+}
+
+.prog-semlider u {
+    font-weight: 700;
+}
+
+/* "Não salvou: …" nas Configurações, em cima da opção aberta */
+.prog-erro-config {
+    margin: 12px 24px 0;
+}
+
+/* ===================== CONFIGURAÇÕES (15/12) ===================== */
+/* Abre pelo menu Ferramentas. Faixa de ícones (um por grupo) · opções do grupo · a opção aberta */
+.cfg-grade {
+    flex: 1;
+    min-height: 0;
+    display: grid;
+    grid-template-columns: 296px minmax(0, 1fr);
+}
+
+.cfg-menu {
+    min-height: 0;
+    display: grid;
+    grid-template-columns: 92px minmax(0, 1fr);
+    border-right: 1px solid var(--borda);
+}
+
+/* A faixa: um botão por grupo (ícone e nome embaixo) */
+.cfg-trilho {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    padding: 14px 0 14px 8px;   /* sem espaço à direita: o grupo aberto encosta na lista */
+    background: #EEF0EB;
+    border-right: 1px solid var(--borda);
+}
+
+.cfg-grupo {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 4px;
+    padding: 10px 4px;
+    background: transparent;
+    border: 0;
+    border-radius: 10px;
+    transition: background-color 0.2s ease, color 0.2s ease, border-radius 0.2s ease;
+    font: inherit;
+    font-size: 11px;
+    font-weight: 600;
+    line-height: 1.2;
+    text-align: center;
+    text-wrap: balance;   /* "Abertura / de OS" em vez de "Abertura de / OS" */
+    color: var(--texto-suave);
+    cursor: pointer;
+}
+
+.cfg-grupo:hover {
+    color: var(--texto);
+}
+
+.cfg-grupo:hover:not([aria-pressed="true"]) {
+    background: rgba(255, 255, 255, 0.55);
+}
+
+/* O grupo aberto vira uma "aba" da lista: mesma cor, canto reto do lado da lista
+   e passa por cima da linha da faixa (margem -1px) */
+.cfg-grupo[aria-pressed="true"] {
+    z-index: 1;
+    margin-right: -1px;
+    background: #F7F8F5;
+    border-radius: 12px 0 0 12px;
+    color: var(--verde);
+}
+
+/* As duas curvinhas (em cima e embaixo) que ligam a aba à lista */
+.cfg-grupo::before,
+.cfg-grupo::after {
+    content: '';
+    position: absolute;
+    right: 0;
+    width: 12px;
+    height: 12px;
+    opacity: 0;
+    transition: opacity 0.2s ease;
+    pointer-events: none;
+}
+
+.cfg-grupo::before {
+    top: -12px;
+    background: radial-gradient(circle at 0 0, transparent 11.5px, #F7F8F5 12px);
+}
+
+.cfg-grupo::after {
+    bottom: -12px;
+    background: radial-gradient(circle at 0 100%, transparent 11.5px, #F7F8F5 12px);
+}
+
+.cfg-grupo[aria-pressed="true"]::before,
+.cfg-grupo[aria-pressed="true"]::after {
+    opacity: 1;
+}
+
+/* O 1º grupo não tem curva em cima: o espaço acima dele é pequeno e a curva virava um "pedaço" solto */
+.cfg-grupo:first-child::before {
+    display: none;
+}
+
+.cfg-grupo:focus-visible,
+.cfg-secao:focus-visible {
+    outline: 2px solid var(--verde);
+    outline-offset: 2px;
+}
+
+/* A bolinha do grupo fica no canto do ícone, com a borda da cor da faixa */
+.cfg-grupo .prog-ponto {
+    top: 6px;
+    right: 24px;
+    border-color: #EEF0EB;
+}
+
+.cfg-grupo[aria-pressed="true"] .prog-ponto {
+    border-color: #F7F8F5;
+}
+
+/* As opções do grupo escolhido */
+.cfg-lista {
+    min-height: 0;
+    overflow-y: auto;
+    padding: 18px 10px;
+    background: #F7F8F5;
+}
+
+.cfg-secoes {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+}
+
+.cfg-secoes:not([hidden]) {
+    animation: cfg-entra 0.22s ease;
+}
+
+/* As opções do grupo chegam deslizando de leve, saindo da aba */
+@keyframes cfg-entra {
+    from {
+        opacity: 0;
+        transform: translateX(-8px);
+    }
+
+    to {
+        opacity: 1;
+        transform: none;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .cfg-secoes:not([hidden]) {
+        animation: none;
+    }
+
+    .cfg-grupo,
+    .cfg-grupo::before,
+    .cfg-grupo::after {
+        transition: none;
+    }
+}
+
+.cfg-secoes[hidden] {
+    display: none;
+}
+
+.cfg-grupo-nome {
+    margin: 0 10px 8px;
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--cinza);
+}
+
+.cfg-secao {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    min-height: 38px;
+    padding: 6px 10px;
+    background: transparent;
+    border: 0;
+    border-radius: 8px;
+    font: inherit;
+    font-size: 14px;
+    font-weight: 500;
+    text-align: left;
+    color: var(--texto-medio);
+    cursor: pointer;
+}
+
+.cfg-secao > span:first-child {
+    flex: 1;
+}
+
+.cfg-secao:hover {
+    background: #EEF0EB;
+}
+
+.cfg-secao[aria-current="page"] {
+    background: #E6F2EB;
+    font-weight: 700;
+    color: var(--verde);
+}
+
+/* O número de operações da programação sem líder */
+.cfg-numero {
+    min-width: 20px;
+    height: 20px;
+    box-sizing: border-box;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0 6px;
+    background: #FFF3DC;
+    border-radius: 999px;
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--ambar);
+}
+
+/* Bolinha: tem mudança nesta opção que ainda não foi salva */
+.cfg-mudou {
+    width: 8px;
+    height: 8px;
+    flex: none;
+    background: #C97A00;
+    border-radius: 50%;
+}
+
+/* Vazão por operação: o filtro "Todas | Pedem vazão" em cima da lista */
+.cfg-filtro {
+    align-self: flex-start;
+    margin: 0 0 14px;
+}
+
+.cfg-filtro span {
+    margin-left: 4px;
+    font-weight: 700;
+}
+
+.cfg-filtro[hidden] {
+    display: none;
+}
+
+/* Enquanto busca no servidor, o menu fica apagado (e não responde: ver configuracoes.js) */
+.cfg-menu.carregando .cfg-secao,
+.cfg-menu.carregando .cfg-grupo {
+    opacity: 0.5;
+    cursor: progress;
+}
+
+.cfg-numero[hidden],
+.cfg-mudou[hidden] {
+    display: none;
+}
+
+/* A opção aberta ocupa o resto (cada uma com o seu rodapé e o seu Salvar) */
+.cfg-conteudo {
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+}
+
+.cfg-conteudo > .prog-dir {
+    flex: 1;
+}
+
+@media (max-width: 860px) {
+    .cfg-grade {
+        grid-template-columns: minmax(0, 1fr);
+        grid-template-rows: auto minmax(0, 1fr);
+    }
+
+    .cfg-menu {
+        grid-template-columns: 92px minmax(0, 1fr);
+        border-right: 0;
+        border-bottom: 1px solid var(--borda);
+    }
+
+    .cfg-trilho {
+        flex-direction: row;
+        padding-right: 8px;
+    }
+
+    /* Na tela estreita a aba não encosta: volta a ser um botão arredondado */
+    .cfg-grupo,
+    .cfg-grupo[aria-pressed="true"] {
+        margin-right: 0;
+        padding: 10px 4px;
+        border-radius: 10px;
+    }
+
+    .cfg-grupo::before,
+    .cfg-grupo::after {
+        display: none;
+    }
+}
+
+/* ===================== ORDENS DA AÉREA (15/12) ===================== */
+/* No cartão "Últimas lançadas": "4 ordens valendo" e o link "Ver ordens da aérea" */
+.prog-ultima-topo .verde {
+    font-weight: 600;
+    color: var(--verde);
+}
+
+.prog-ver {
+    align-self: flex-start;
+    margin-top: 2px;
+    padding: 0;
+    background: none;
+    border: 0;
+    font: inherit;
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--verde);
+    text-decoration: underline;
+    cursor: pointer;
+}
+
+.prog-ver:focus-visible {
+    outline: 2px solid var(--verde);
+    outline-offset: 2px;
+}
+
+/* O bloco da aérea fica destacado enquanto a lista está aberta à direita */
+.prog-ultima.ativo {
+    margin: 0 -8px;
+    padding: 8px;
+    background: #EEF5F1;
+    border-top-color: transparent;
+    border-radius: 8px;
+}
+
+/* A lista: cabeçalho + uma linha por ordem (caixinha, ordem, talhões, quando subiu, situação no app) */
+.prog-aer-cab,
+.prog-aer {
+    display: grid;
+    grid-template-columns: 18px minmax(0, 1fr) 150px 56px 170px;
+    align-items: center;
+    gap: 14px;
+}
+
+.prog-aer-cab {
+    padding: 0 16px 6px;
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+    color: var(--texto-suave);
+}
+
+.prog-aer-lista {
+    overflow: hidden;
+    border: 1px solid var(--borda);
+    border-radius: 10px;
+}
+
+.prog-aer {
+    padding: 12px 16px;
+    border-top: 1px solid var(--linha);
+    cursor: pointer;
+}
+
+.prog-aer:first-child {
+    border-top: 0;
+}
+
+.prog-aer:hover {
+    background: var(--fundo);
+}
+
+.prog-aer input {
+    width: 18px;
+    height: 18px;
+    margin: 0;
+    accent-color: var(--vermelho);
+    cursor: pointer;
+}
+
+.prog-aer input:focus-visible {
+    outline: 2px solid var(--vermelho);
+    outline-offset: 2px;
+}
+
+/* Marcada para tirar */
+.prog-aer.marcada {
+    background: #FFF6F5;
+}
+
+.prog-aer-nome {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    min-width: 0;
+}
+
+.prog-aer-nome strong {
+    font-size: 13.5px;
+    font-weight: 600;
+}
+
+.prog-aer-nome strong b {
+    font-weight: 700;
+}
+
+.prog-aer-nome small,
+.prog-aer > span {
+    font-size: 12.5px;
+    color: var(--texto-suave);
+}
+
+.prog-aer > span.prog-aer-tal {
+    font-size: 13px;
+    color: var(--texto-medio);
+}
+
+/* Situação no app: não aberta (cinza), parcial (âmbar), já aberta (verde) */
+.prog-sit {
+    justify-self: start;
+    padding: 3px 10px;
+    background: var(--fundo);
+    border-radius: 999px;
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--texto-medio);
+}
+
+.prog-sit.parcial {
+    background: #FFF3DC;
+    color: #8A5300;
+}
+
+.prog-sit.aberta {
+    background: #E6F2EB;
+    color: var(--verde);
+}
+
+/* Na prévia de um arquivo da aérea: "A aérea soma: as N ordens que já estão continuam…" */
+.prog-soma {
+    display: flex;
+    gap: 10px;
+    margin: 0 0 16px;
+    padding: 12px 16px;
+    background: #EEF4FB;
+    border-radius: 10px;
+    font-size: 13.5px;
+    line-height: 1.5;
+    color: #17325C;
+}
+
+.prog-soma svg {
+    flex-shrink: 0;
+    margin-top: 2px;
+    color: var(--azul);
+}
+
+@media (max-width: 860px) {
+    .prog-aer-cab {
+        display: none;
+    }
+
+    .prog-aer {
+        grid-template-columns: 18px minmax(0, 1fr);
+    }
+
+    .prog-aer > span {
+        grid-column: 2;
+    }
+}
+
+/* ===================== ÁREA PARA TRATAR (15/12) ===================== */
+/* Abas "Em colheita | Liberados" no topo da coluna da direita */
+.prog-abas-talhoes {
+    display: flex;
+    gap: 4px;
+    padding: 4px;
+    background: var(--linha);
+    border-radius: 10px;
+}
+
+.prog-abas-talhoes button {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    height: 34px;
+    padding: 0 14px;
+    background: transparent;
+    border: 0;
+    border-radius: 7px;
+    font: inherit;
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--texto-suave);
+    cursor: pointer;
+}
+
+.prog-abas-talhoes button:hover {
+    color: var(--texto);
+}
+
+.prog-abas-talhoes button[aria-pressed="true"] {
+    background: var(--superficie);
+    box-shadow: 0 1px 2px rgba(0, 0, 0, 0.12);
+    font-weight: 700;
+    color: var(--texto);
+}
+
+.prog-abas-talhoes button:focus-visible {
+    outline: 2px solid var(--verde);
+    outline-offset: 2px;
+}
+
+.prog-abas-talhoes .prog-contador {
+    margin-left: 0;
+}
+
+/* O número da aba que não está aberta fica cinza; o de Liberados, verde */
+.prog-abas-talhoes button[aria-pressed="false"] .prog-contador {
+    background: var(--borda);
+    color: var(--texto-medio);
+}
+
+#aba-liberados[aria-pressed="true"] .prog-contador {
+    background: #E6F2EB;
+    color: var(--verde);
+}
+
+/* Na aba Liberados o ⓘ fica verde */
+.prog-explica.liberados svg {
+    color: var(--verde);
+}
+
+/* "Em âmbar" no texto de cima, com a cor do talhão ajustado */
+.prog-pilula-ambar {
+    padding: 0 7px;
+    background: #FFF8EA;
+    border: 1px solid #E8C98A;
+    border-radius: 999px;
+    color: var(--ambar);
+}
+
+/* Talhão com a área ajustada (aba Liberados) */
+.prog-chip.ajustada {
+    background: #FFF8EA;
+    border-color: #E8C98A;
+    color: var(--ambar);
+}
+
+/* Embaixo da fazenda: uma linha por talhão marcado, com o campo da área */
+.prog-areas {
+    grid-column: 1 / -1;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    margin-left: 34px;
+}
+
+.prog-areas:empty {
+    display: none;
+}
+
+.prog-area {
+    display: grid;
+    grid-template-columns: max-content max-content max-content minmax(0, 1fr);
+    align-items: center;
+    gap: 12px;
+    padding: 8px 12px;
+    background: var(--fundo);
+    border-radius: 8px;
+    font-size: 13px;
+    color: var(--texto-medio);
+}
+
+.prog-area strong {
+    font-weight: 600;
+    color: var(--texto);
+}
+
+.prog-area.ajustada {
+    background: #FFFBF2;
+}
+
+.prog-area.erro {
+    background: #FFF6F5;
+}
+
+.prog-area-campo {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    height: 34px;
+    padding: 0 10px;
+    background: var(--superficie);
+    border: 1.5px solid var(--borda-forte);
+    border-radius: 8px;
+    color: var(--texto-suave);
+    cursor: text;
+}
+
+.prog-area.ajustada .prog-area-campo {
+    border-color: #C97A00;
+}
+
+.prog-area.erro .prog-area-campo {
+    border-color: var(--vermelho);
+}
+
+.prog-area-campo:focus-within {
+    outline: 2px solid var(--verde);
+    outline-offset: 1px;
+}
+
+.prog-area-campo input {
+    width: 64px;
+    padding: 0;
+    background: transparent;
+    border: 0;
+    outline: 0;
+    font: inherit;
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--texto);
+    text-align: right;
+}
+
+.prog-area-de {
+    color: var(--texto-suave);
+}
+
+/* "· 10,00 já abertos": quanto já foi aberto em OS (a área não pode ficar menor) */
+.prog-area-aberta {
+    font-weight: 600;
+    color: var(--texto-medio);
+    cursor: help;
+}
+
+.prog-area-nota {
+    font-size: 12.5px;
+    color: var(--texto-suave);
+}
+
+.prog-area.ajustada .prog-area-nota {
+    color: var(--ambar);
+}
+
+.prog-area.erro .prog-area-nota,
+.prog-info-erro {
+    font-weight: 600;
+    color: var(--vermelho);
+}
+
+/* Os botões do rodapé não quebram linha ("Liberar 3 talhões"); quem encolhe é o texto da esquerda */
+.prog-rodape button {
+    flex: none;
+    white-space: nowrap;
+}
+
+@media (max-width: 860px) {
+    .prog-areas {
+        margin-left: 0;
+    }
+
+    .prog-area {
+        grid-template-columns: max-content max-content;
+    }
+
+    .prog-area-rotulo,
+    .prog-area-nota {
+        grid-column: 1 / -1;
+    }
+}
+
+/* ===================== CAMPOS OBRIGATÓRIOS: TODOS OS CAMPOS (15/12) ===================== */
+/* 12 linhas: um pouco mais baixas, com a observação ao lado do nome, para caber na janela */
+.cfg-campos .prog-cc {
+    min-height: 38px;
+    padding: 6px 14px;
+}
+
+.cfg-campos .prog-cc-nome {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    column-gap: 10px;
+}
+
+/* A linha da vazão não tem chave: só o atalho para "Vazão por operação" */
+.cfg-atalho,
+.cfg-atalho:hover {
+    grid-template-columns: minmax(0, 1fr) auto;
+    background: none;
+    cursor: default;
+}
+
+/* Combinações que não funcionam como parecem */
+.cfg-aviso {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    margin: 0 0 12px;
+    padding: 10px 14px 10px 30px;
+    background: #FFF8EA;
+    border: 1px solid #E8C98A;
+    border-radius: 10px;
+    font-size: 12.5px;
+    color: var(--ambar);
+}
+
+.cfg-aviso[hidden] {
+    display: none;
+}

@@ -72,6 +72,10 @@ function cartaoOQue(os) {
     campo(campos, 'Centro de custo', os.centro_custo);
     campo(campos, 'Operação', os.operacao);
     campo(campos, 'Área total', os.area_total ? formatarHa(os.area_total) : '');
+    // Vazão (15/12): só aparece quando a OS tem (operação que pede vazão, ou o analista preencheu)
+    if (String(os.vazao ?? '').trim() !== '') {
+        campo(campos, 'Vazão', Number(String(os.vazao).replace(',', '.')).toLocaleString('pt-BR') + ' L/ha');
+    }
     return bloco('Serviço', campos);
 }
 
@@ -171,4 +175,3 @@ export function campo(lista, rotulo, valor) {
         criar('dd', vazio ? 'nada' : '', vazio ? 'não informado' : texto)
     );
 }
-
