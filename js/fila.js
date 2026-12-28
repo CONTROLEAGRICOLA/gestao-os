@@ -4,6 +4,7 @@
 import { criar, tempoDeEspera, tituloDaOS, NOMES_DOS_TIPOS, redesenhar } from './util.js';
 import { estado } from './estado.js';
 import { ehReenvio } from './notificacoes.js';
+import { seloDeMudancas } from './Pre-ordem.js';
 
 export function desenharFila(lista) {
     // Mesma aba, ordem e filtros = é só uma atualização: a rolagem fica onde estava
@@ -22,7 +23,11 @@ function criarItem(os) {
     const reenvio = ehReenvio(os);
     const tag = criar('span', 'tag', reenvio ? 'Reenvio' : (NOMES_DOS_TIPOS[os.tipo_registro] || os.tipo_registro));
     tag.dataset.tipo = reenvio ? 'REENVIO' : os.tipo_registro;
-    topo.append(tag, situacao(os));
+    const mudancas = seloDeMudancas(os);   // "5 mudanças" (o líder mudou a pré ordem)
+    const etiquetas = criar('span', 'item-etiquetas');
+    etiquetas.append(tag);
+    if (mudancas) etiquetas.append(mudancas);
+    topo.append(etiquetas, situacao(os));
 
     item.append(
         topo,

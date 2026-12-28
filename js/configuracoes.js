@@ -8,7 +8,7 @@
 //     - Líderes e operações (14/12): as operações de UM líder para marcar. Grava na aba LIDER X OPERACAO.
 //   Abertura de OS (15/12):
 //     - Campos obrigatórios: todos os campos que o líder preenche, cada um Obrigatório ou Opcional (vale para toda OS).
-//     - Vazão por operação: a operação ligada obriga o líder a digitar a vazão (L/ha) ao abrir a OS.
+//     - Vazão por operação: a operação ligada obriga o líder a digitar a vazão (m³/ha) ao abrir a OS.
 //   As duas vão para o app junto com os dados do init; o servidor também confere na gravação.
 // Até 15/12 essas duas ficavam na engrenagem da janela da programação. A janela da programação agora só
 // mostra o aviso "N operações sem líder · Configurar", que abre esta tela direto em Líderes e operações.
@@ -576,12 +576,12 @@ function desenharObr() {
     contarObr();
 }
 
-// "Vazão (L/ha) · obrigatória nas 4 operações marcadas    Escolher operações ›"
+// "Vazão (m³/ha) · obrigatória nas 4 operações marcadas    Escolher operações ›"
 function linhaDaVazao() {
     const pedem = vazao.filter(o => o.pedeVazao).length;
     const linha = criar('div', 'prog-cc cfg-atalho');
     const nome = criar('div', 'prog-cc-nome');
-    nome.append(criar('strong', '', 'Vazão (L/ha)'), criar('small', '', pedem === 0
+    nome.append(criar('strong', '', 'Vazão (m³/ha)'), criar('small', '', pedem === 0
         ? 'nenhuma operação pede vazão'
         : pedem === 1 ? 'obrigatória na operação marcada' : `obrigatória nas ${pedem} operações marcadas`));
     const botao = criar('button', 'prog-limpar', 'Escolher operações ›');

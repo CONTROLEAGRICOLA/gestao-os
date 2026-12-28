@@ -12,11 +12,15 @@ const TITULOS = {
     'ANEXOU PDF': 'PDF anexado',
     'TROCOU PDF': 'PDF trocado',
     'EDITOU': 'Editada pelo analista',
+    'MUDOU A PRÉ ORDEM': 'Mudou a pré ordem',
     'CANCELOU': 'Cancelada',
     'VOLTOU PARA ANÁLISE': 'Voltou para análise',
     'ENCERROU A OS': 'OS encerrada pelo controle',
     'REABRIU A OS': 'OS reaberta pelo controle'
 };
+
+// Ações que gravam uma linha no LOG por campo: viram um item só, com uma linha por mudança
+const VARIAS_LINHAS = ['EDITOU', 'MUDOU A PRÉ ORDEM'];
 
 let pedidoAtual = 0;   // para ignorar resposta de uma OS que já não está aberta
 
@@ -67,7 +71,7 @@ function evento(registro) {
     if ((registro.acao === 'ENCERROU A OS' || registro.acao === 'REABRIU A OS') && registro.depois) {
         item.append(criar('span', 'evento-detalhe', 'Motivo: ' + registro.depois));
     }
-    if (registro.acao === 'EDITOU') {
+    if (VARIAS_LINHAS.includes(registro.acao)) {
         for (const m of registro.mudancas) {
             if (m.campo === 'Motivo da alteração') {
                 item.append(criar('span', 'evento-detalhe', 'Motivo: ' + m.depois));
@@ -81,16 +85,16 @@ function evento(registro) {
     return item;
 }
 
-// Edições salvas juntas (mesmo analista, mesmo minuto) viram um item só, com uma linha por campo
+// Mudanças salvas juntas (mesma pessoa, mesma ação, mesmo minuto) viram um item só, com uma linha por campo
 function agruparEdicoes(registros) {
     const resultado = [];
     for (const r of registros) {
         const anterior = resultado[resultado.length - 1];
-        const juntar = r.acao === 'EDITOU' && anterior && anterior.acao === 'EDITOU'
+        const juntar = VARIAS_LINHAS.includes(r.acao) && anterior && anterior.acao === r.acao
             && anterior.quem === r.quem && anterior.quando === r.quando;
 
         if (juntar) anterior.mudancas.push(r);
-        else if (r.acao === 'EDITOU') resultado.push({ ...r, mudancas: [r] });
+        else if (VARIAS_LINHAS.includes(r.acao)) resultado.push({ ...r, mudancas: [r] });
         else resultado.push(r);
     }
     return resultado;

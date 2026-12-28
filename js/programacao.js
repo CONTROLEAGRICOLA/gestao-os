@@ -9,6 +9,9 @@
 //   (configuracoes.js, 15/12). Aqui ficou só o aviso "N operações sem líder · Configurar", que abre lá.
 // Ordens da aérea (15/12): a aérea SOMA a cada envio. O cartão da esquerda mostra quantas ordens estão valendo e
 //   abre, à direita, a lista delas com a situação no app; o analista marca e tira as que saem.
+// Sequência da aérea (28/12): a coluna SEQ da aérea vai para o servidor (3, 3.1, 3.2…) e aparece na prévia;
+//   talhões da mesma ordem em sequências diferentes não aparecem na prévia: vão para o console do navegador
+//   (F12 › Console), para quem programa.
 // O .xlsx é lido aqui no navegador (ler-xlsx.js) e conferido com as listas do app;
 // o servidor só guarda. Três programações (14/12): tratos, aérea e fertirrigação. O painel reconhece
 // o formato pela aba do arquivo, a analista confirma na prévia, e o envio troca só a daquele programa.
@@ -49,8 +52,30 @@ const botaoTirar = document.getElementById('aerea-tirar');
 //   aba: o nome da aba com a programação (sem acento, em maiúsculas, sem espaço sobrando);
 //   programa: de qual programação o arquivo é, até a analista trocar na prévia;
 //   colunas: nome no .xlsx → nome que vai para o servidor (as outras colunas são ignoradas);
-//   opcionais: se faltar, vai vazio; fa: a coluna da F.A (para achar o cabeçalho).
+//   opcionais: se faltar, vai vazio; fa: a coluna da F.A (para achar o cabeçalho);
+//   reconhece (22/12, opcional): (abas, cabeçalho) → por que o arquivo é deste formato ('' = não é).
+//   Vale o primeiro formato da lista que servir.
 const FORMATOS = [
+    {
+        // Fertirrigação (22/12): a mesma aba e as mesmas colunas dos tratos, mais a VAZÃO VINHAÇA (m³/ha).
+        // Vem antes dos tratos e é reconhecida pela aba FERTIRRIGAÇÃO ou pela coluna da vazão; sem isso,
+        // o arquivo entraria como tratos e, enviado assim, apagaria a programação de tratos.
+        // A vazão ainda não vai para o servidor (veio vazia no modelo de 21/12).
+        nome: 'fertirrigação',
+        aba: 'RECOMENDACOES LINHA A LINHA',
+        programa: 'FERTIRRIGACAO',
+        fa: 'F.A',
+        reconhece: (abas, cab) => abas.some(n => normal(n) === 'FERTIRRIGACAO') ? 'aba FERTIRRIGAÇÃO'
+            : cab.some(c => c.startsWith('VAZAO VINHACA')) ? 'coluna VAZÃO VINHAÇA' : '',
+        colunas: {
+            'SEQ': 'SEQ', 'OPERACAO': 'OPERACAO', 'DESCRICAO OPERACAO': 'DESCRICAO_OPERACAO',
+            'CENTRO DE CUSTO': 'CENTRO_CUSTO', 'F.A': 'FA', 'DESCRICAO FAZENDA': 'FAZENDA', 'TALHAO': 'TALHAO',
+            'AREA A REALIZAR': 'AREA', 'COD INSUMO': 'COD_INSUMO', 'INSUMO': 'INSUMO', 'DOSE': 'DOSE',
+            'UNIDADE': 'UNIDADE', 'FORA DA FAIXA': 'FORA_DA_FAIXA', 'SITUACAO COLHEITA': 'STATUS',
+            'EQUIPAMENTOS': 'EQUIPAMENTOS'
+        },
+        opcionais: ['FORA DA FAIXA', 'EQUIPAMENTOS']
+    },
     {
         nome: 'tratos',
         aba: 'RECOMENDACOES LINHA A LINHA',
@@ -66,13 +91,15 @@ const FORMATOS = [
         opcionais: ['FORA DA FAIXA', 'EQUIPAMENTOS']   // programação sem equipamento continua valendo
     },
     {
-        // Aplicação aérea e drone: a pessoa sobe do jeito que já faz. Sem SEQ (ignorada), sem UNIDADE
-        // (vem do cadastro de insumos) e, no lugar da SITUAÇÃO COLHEITA, a ORDEM DE CORTE (A = aberta, F = fechada)
+        // Aplicação aérea e drone: a pessoa sobe do jeito que já faz. Sem UNIDADE (vem do cadastro de insumos)
+        // e, no lugar da SITUAÇÃO COLHEITA, a ORDEM DE CORTE (A = aberta, F = fechada).
+        // SEQ (28/12): a sequência da programação, com casa decimal (3, 3.1, 3.2…); antes era ignorada.
         nome: 'aérea',
         aba: 'RECOMENDACAO',
         programa: 'AEREA',
         fa: 'FA',
         colunas: {
+            'SEQ': 'SEQ',
             'OPERACAO': 'OPERACAO', 'DESCRICAO OPERACAO': 'DESCRICAO_OPERACAO', 'CENTRO DE CUSTO': 'CENTRO_CUSTO',
             'FA': 'FA', 'FAZENDA': 'FAZENDA', 'TALHAO': 'TALHAO', 'AREA A REALIZAR': 'AREA',
             'CODIGO': 'COD_INSUMO', 'DESCRICAO': 'INSUMO', 'DOSE': 'DOSE',
@@ -100,6 +127,7 @@ let enviadaEm = null;   // quando foi enviada a programação que está valendo 
 let programasInfo = null;
 let formatoDoArquivo = null;    // o formato reconhecido no arquivo escolhido (um item de FORMATOS)
 let programaEscolhido = 'TRATOS';   // de qual programação o arquivo é (a analista pode trocar na prévia)
+let motivoDoFormato = '';   // por que o painel achou que é dessa programação ("aba FERTIRRIGAÇÃO"), para a prévia
 // Aérea (15/12): as ordens que já estão valendo, como o info_programacao manda (para a prévia saber o que se repete),
 // e a lista com a situação no app (rota ordens_aerea, lida quando abre "Ver ordens da aérea")
 let ordensDaAereaInfo = [];
@@ -113,6 +141,18 @@ let liderOperacao = null;    // a aba LIDER X OPERACAO como está salva (null = 
 // ---------- Textos (normal, bonito, nomeCurto, plural… vêm do textos.js) ----------
 // "35020 6115J" → "35020": o número da frota identifica o equipamento
 const frotaDe = nome => (String(nome || '').match(/^\s*(\d+)/) || [])[1] || '';
+
+// A sequência de uma linha do arquivo como número (vazia ou texto = 0). A aérea tem casa decimal: 3.1, 3.2…
+const seqDaLinha = l => {
+    const n = Number(String(l.SEQ ?? '').trim().replace(',', '.'));
+    return String(l.SEQ ?? '').trim() !== '' && Number.isFinite(n) && n > 0 ? n : 0;
+};
+
+// A sequência como o app mostra (28/12): inteira "3ª"; com casa decimal "3,1" (como no Excel, sem o "ª")
+const textoDaSeq = seq => {
+    const n = Math.round(Number(seq) * 100) / 100;
+    return Number.isInteger(n) ? n + 'ª' : String(n).replace('.', ',');
+};
 
 // O equipamento está no cadastro do app? Pelo nome igual; se não, pelo número da frota (o mesmo jeito do app)
 function equipamentoNoCadastro(nome) {
@@ -791,16 +831,24 @@ async function lerArquivo(arquivo) {
         return;
     }
 
-    // Qual formato: o da aba que o arquivo tem ("RECOMENDAÇÕES LINHA A LINHA" = tratos; "RECOMENDAÇÃO " = aérea)
+    // Qual formato: o da aba que o arquivo tem ("RECOMENDAÇÕES LINHA A LINHA" = tratos; "RECOMENDAÇÃO " = aérea).
+    // A fertirrigação tem a mesma aba dos tratos: quem decide é o reconhece() dela (aba FERTIRRIGAÇÃO ou vazão)
     const nomes = Object.keys(abas);
     let abaProg = null;
     formatoDoArquivo = null;
+    motivoDoFormato = '';
     for (const formato of FORMATOS) {
-        abaProg = nomes.find(n => normal(n) === formato.aba);
-        if (abaProg) { formatoDoArquivo = formato; break; }
+        const aba = nomes.find(n => normal(n) === formato.aba);
+        if (!aba) continue;
+        const motivo = formato.reconhece ? formato.reconhece(nomes, cabecalhoDe(abas[aba], formato.fa)) : 'aba ' + aba.trim();
+        if (!motivo) continue;
+        abaProg = aba;
+        formatoDoArquivo = formato;
+        motivoDoFormato = motivo;
+        break;
     }
     if (!formatoDoArquivo) {
-        erro.textContent = 'Não achei a aba da programação no arquivo: "RECOMENDAÇÕES LINHA A LINHA" (tratos) ou "RECOMENDAÇÃO" (aérea).';
+        erro.textContent = 'Não achei a aba da programação no arquivo: "RECOMENDAÇÕES LINHA A LINHA" (tratos e fertirrigação) ou "RECOMENDAÇÃO" (aérea).';
         return;
     }
     const { colunas, opcionais } = formatoDoArquivo;
@@ -827,6 +875,9 @@ async function lerArquivo(arquivo) {
                 linha[campo] = i === -1 ? '' : (l[i] ?? '');   // célula vazia no fim da linha não existe: vira ''
             }
             if (typeof linha.FAZENDA === 'string') linha.FAZENDA = linha.FAZENDA.trim();   // " FAZENDA X " → "FAZENDA X"
+            // Sequência digitada como texto ("3,1" ou "3.1") vai como número: na planilha do Google, um texto
+            // desses pode virar outra coisa
+            if (typeof linha.SEQ === 'string' && /^\s*\d+([.,]\d+)?\s*$/.test(linha.SEQ)) linha.SEQ = Number(linha.SEQ.trim().replace(',', '.'));
             return linha;
         });
     if (linhas.length === 0) {
@@ -834,6 +885,9 @@ async function lerArquivo(arquivo) {
         return;
     }
     if (formatoDoArquivo.programa === 'AEREA') ajustarAerea();
+    // Talhões da mesma ordem em sequências diferentes: fora da prévia (pedido do Kaique, 28/12), só no
+    // console do navegador (F12 › Console), uma vez por arquivo escolhido
+    for (const aviso of avisosDaSequencia()) console.info('[Programação] ' + aviso);
 
     await carregando;   // se escolheu o arquivo rápido, espera chegar quem faz cada operação e as listas
     if (formatoDoArquivo.programa === 'AEREA') unidadesDoCadastro();
@@ -847,6 +901,13 @@ async function lerArquivo(arquivo) {
     mostrarPainel('previa');
     desenharResumo(conferir());
     botaoEnviar.disabled = false;
+}
+
+// O cabeçalho de uma aba: a primeira linha com "OPERAÇÃO" e a coluna da F.A, sem acento e em maiúsculas
+// (vazio se não achar)
+function cabecalhoDe(tabela, fa) {
+    const i = tabela.findIndex(l => l.map(normal).includes('OPERACAO') && l.map(normal).includes(fa));
+    return i === -1 ? [] : tabela[i].map(normal);
 }
 
 // Aérea: o centro de custo vem "260101- TRATOS CANA SOCA" (fica só o número, como nos tratos) e a
@@ -954,10 +1015,9 @@ function desenharEscolhaDoPrograma() {
         grupo.append(botao);
     }
     linha.append(criar('span', '', 'Programação'), grupo);
-    const aba = formatoDoArquivo.programa === 'AEREA' ? 'RECOMENDAÇÃO' : 'RECOMENDAÇÕES LINHA A LINHA';
     const dica = programaEscolhido === formatoDoArquivo.programa
-        ? `Reconhecida pela aba ${aba} do arquivo. Se não for, troque aqui antes de enviar.`
-        : `Trocada à mão: o arquivo tem a aba ${aba}, de ${nomeDoPrograma(formatoDoArquivo.programa)}.`;
+        ? `Reconhecida pela ${motivoDoFormato} do arquivo. Se não for, troque aqui antes de enviar.`
+        : `Trocada à mão: pela ${motivoDoFormato}, o arquivo é de ${nomeDoPrograma(formatoDoArquivo.programa)}.`;
     caixa.append(linha, criar('small', '', dica));
     return caixa;
 }
@@ -998,6 +1058,31 @@ function conferir() {
     return [...avisos];
 }
 
+// A ordem (operação + fazenda + centro de custo) com talhões em sequências diferentes: o app junta tudo numa
+// OS só, na menor sequência e com os insumos de todos os talhões. Ex. (aérea de 28/12): 2107 na FAZENDA SAO
+// FRANCISCO com o talhão 9 na 4.1 e os talhões 2 a 5 na 4.2. Não vai para a prévia; o lerArquivo() escreve no
+// console do navegador (para ver: F12 › Console › "[Programação]").
+function avisosDaSequencia() {
+    const porOrdem = new Map();
+    for (const l of linhas) {
+        const seq = seqDaLinha(l);
+        if (!seq) continue;
+        const chave = l.OPERACAO + '|' + l.FA + '|' + l.CENTRO_CUSTO;
+        if (!porOrdem.has(chave)) porOrdem.set(chave, { l, seqs: new Map() });
+        const seqs = porOrdem.get(chave).seqs;
+        if (!seqs.has(seq)) seqs.set(seq, new Set());
+        seqs.get(seq).add(String(l.TALHAO));
+    }
+    const avisos = [];
+    for (const { l, seqs } of porOrdem.values()) {
+        if (seqs.size < 2) continue;
+        const ordem = [...seqs.keys()].sort((a, b) => a - b);
+        const partes = ordem.map(s => `${textoDaSeq(s)} (${plural(seqs.get(s).size, 'talhão', 'talhões')}: ${[...seqs.get(s)].join(', ')})`);
+        avisos.push(`Ordem ${l.OPERACAO} · ${l.FAZENDA} (F.A ${l.FA}): os talhões vêm em sequências diferentes, ${partes.slice(0, -1).join(', ')} e ${partes.at(-1)}. No app ela é uma OS só, na ${textoDaSeq(ordem[0])}, com os insumos de todos os talhões.`);
+    }
+    return avisos;
+}
+
 // Os nomes de quem faz a operação (aba LIDER X OPERACAO)
 function quemFaz(operacao) {
     return (lideres && lideres[String(operacao)]) || [];
@@ -1010,7 +1095,9 @@ function desenharResumo(avisos) {
     const ordens = new Map();
     for (const l of linhas) {
         const chave = l.OPERACAO + '|' + l.FA + '|' + l.CENTRO_CUSTO;
-        if (!ordens.has(chave)) ordens.set(chave, { l, talhoes: new Map(), emColheita: new Set(), equipamentos: new Set() });
+        if (!ordens.has(chave)) ordens.set(chave, { l, seq: 0, talhoes: new Map(), emColheita: new Set(), equipamentos: new Set() });
+        const seq = seqDaLinha(l);   // a menor sequência dos talhões da ordem (igual ao servidor)
+        if (seq && (!ordens.get(chave).seq || seq < ordens.get(chave).seq)) ordens.get(chave).seq = seq;
         ordens.get(chave).talhoes.set(String(l.TALHAO), Number(l.AREA) || 0);
         for (const eq of lerEquipamentos(l.EQUIPAMENTOS)) ordens.get(chave).equipamentos.add(eq.nome);   // sem repetir
         if (String(l.STATUS ?? '').trim()) ordens.get(chave).emColheita.add(String(l.TALHAO));
@@ -1048,11 +1135,11 @@ function desenharResumo(avisos) {
     // As ordens, uma por linha
     const tabela = criar('table', 'prog-tabela');
     const cabeca = criar('tr');
-    const temSeq = linhas.some(l => String(l.SEQ ?? '').trim() !== '');   // a aérea não tem sequência
+    const temSeq = [...ordens.values()].some(o => o.seq);   // arquivo sem sequência: só a operação
     for (const titulo of [temSeq ? 'Seq · Op.' : 'Operação', 'Fazenda', 'Talhões · área', 'Líderes', 'Equipamentos']) cabeca.append(criar('th', '', titulo));
     tabela.append(criar('thead'), criar('tbody'));
     tabela.tHead.append(cabeca);
-    for (const { l, talhoes, emColheita, equipamentos } of ordens.values()) {
+    for (const { l, seq, talhoes, emColheita, equipamentos } of ordens.values()) {
         const quem = quemFaz(l.OPERACAO);
         const area = [...talhoes.values()].reduce((s, a) => s + a, 0);
         const linha = criar('tr');
@@ -1073,7 +1160,8 @@ function desenharResumo(avisos) {
         const equ = criar('td', '', frotas.length ? frotas.slice(0, 4).join(', ') + (frotas.length > 4 ? ` +${frotas.length - 4}` : '') : '—');
         equ.title = [...equipamentos].join('\n');
 
-        const op = String(l.SEQ ?? '').trim() !== '' ? `${l.SEQ}ª · ${l.OPERACAO}` : String(l.OPERACAO);
+        // "3ª · 1046", "3,1 · 2107" (espaço que não quebra: a sequência não fica sozinha numa linha)
+        const op = seq ? `${textoDaSeq(seq)}\u00a0·\u00a0${l.OPERACAO}` : String(l.OPERACAO);
         linha.append(criar('td', '', op), faz, tal, lid, equ);
         tabela.tBodies[0].append(linha);
     }

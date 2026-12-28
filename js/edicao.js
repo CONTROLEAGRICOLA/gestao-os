@@ -229,7 +229,7 @@ function conferir(atuais, mudou) {
     }
     // Vazão (15/12): pode ficar vazia; preenchida, é um número maior que zero ('150' ou '150,5')
     if (mudou('vazao') && atuais.vazao !== '' && !(Number(atuais.vazao.replace(',', '.')) > 0)) {
-        return 'A vazão precisa ser um número maior que zero (L/ha), ou ficar vazia.';
+        return 'A vazão precisa ser um número maior que zero (m³/ha), ou ficar vazia.';
     }
     if ((mudou('programacao') || mudou('carreador')) && atuais.programacao === 'NÃO' && !atuais.carreador) {
         return 'Sem programação, a justificativa é obrigatória.';

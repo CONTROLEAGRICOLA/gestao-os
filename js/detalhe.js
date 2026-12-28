@@ -7,6 +7,7 @@ import {
 } from './util.js';
 
 import { responsavelDaOS } from './analistas.js';
+import { blocoPreOrdem, seloPreOrdem } from './Pre-ordem.js';
 
 export function desenharDetalhe(os) {
     const cartoes = criar('div', 'grade-cartoes');
@@ -14,6 +15,7 @@ export function desenharDetalhe(os) {
 
     const partes = [
         cabecalho(os),
+        blocoPreOrdem(os),   // só quando o líder mudou algo da pré ordem (ou abriu em parte)
         cartoes,
         blocoTalhoes(os),
         blocoEquipamentos(os),
@@ -31,6 +33,8 @@ function cabecalho(os) {
     const status = criar('span', 'status-os', os.status_aprovacao);
     status.dataset.status = os.status_aprovacao;
     selos.append(tag, status);
+    const daPreOrdem = seloPreOrdem(os);
+    if (daPreOrdem) selos.append(daPreOrdem);
 
     if (os.status_aprovacao === 'Em análise') {
         const espera = tempoDeEspera(os.dataSincronizacao);
@@ -74,7 +78,7 @@ function cartaoOQue(os) {
     campo(campos, 'Área total', os.area_total ? formatarHa(os.area_total) : '');
     // Vazão (15/12): só aparece quando a OS tem (operação que pede vazão, ou o analista preencheu)
     if (String(os.vazao ?? '').trim() !== '') {
-        campo(campos, 'Vazão', Number(String(os.vazao).replace(',', '.')).toLocaleString('pt-BR') + ' L/ha');
+        campo(campos, 'Vazão', Number(String(os.vazao).replace(',', '.')).toLocaleString('pt-BR') + ' m³/ha');
     }
     return bloco('Serviço', campos);
 }
